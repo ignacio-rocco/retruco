@@ -1,5 +1,7 @@
 # ReTruco (P2P)
 
+### ▶ [Jugar ahora: joaquinrok.github.io/retruco](https://joaquinrok.github.io/retruco/)
+
 Juego de cartas con truco, envido y flor, de a 2, 4 o 6 jugadores, con CPUs. Sitio 100 % estático: no hay base de datos ni servidor propio.
 Una persona crea la mesa (es el host) y las demás entran con el código o el link; los navegadores se conectan directo por WebRTC.
 
