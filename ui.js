@@ -387,7 +387,7 @@ function fly(c,id,v){
     setTimeout(()=>thud(c),300);return}
   const m=op?rect(op):{left:tx,top:to.top-to.height*2,width:0,height:0},w=Math.max(12,(m.height||to.width*.3)*.7),h=w/.7;
   const fb=document.createElement('div');fb.className='flyback';
-  fb.style.cssText+=';left:'+(m.left+m.width/2-w/2)+'px;top:'+(m.top+m.height/2-h/2)+'px;width:'+w+'px;height:'+h+'px';
+  fb.style.cssText+=';left:'+(m.left+m.width/2-w/2)+'px;top:'+(m.top+m.height/2-h/2)+'px;--w:'+w+'px;width:'+w+'px;height:'+h+'px';
   document.body.append(fb);c.style.opacity='0';
   const dx=tx-(m.left+m.width/2),dy=ty-(m.top+m.height/2),sc=to.width/w;
   const a=fb.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+sc+')'}],{duration:340,easing:'cubic-bezier(.5,0,.75,.4)'});
@@ -422,7 +422,7 @@ function banner(text,good){if(calm())return;const e=mk('banner '+(good?'good':'b
 /* al terminar una mano: las cartas de la mesa y los montones vuelven al mazo */
 function gather(){if(calm())return;const d=$('.deck .card');if(!d)return;const to=rect(d);
   [...document.querySelectorAll(main.classList.contains('tallying')?'.tally .card':'.tbl>.card,.pile .card')].forEach((c,i)=>{const r=rect(c);if(!r.width)return;const fb=document.createElement('div');fb.className='flyback';
-    fb.style.cssText+=';left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';document.body.append(fb);
+    fb.style.cssText+=';left:'+r.left+'px;top:'+r.top+'px;--w:'+r.width+'px;width:'+r.width+'px;height:'+r.height+'px';document.body.append(fb);
     const a=fb.animate([{transform:'none',opacity:1},{transform:'translate('+(to.left-r.left)+'px,'+(to.top-r.top)+'px) scale('+(to.width/r.width)+')',opacity:.6}],{duration:420,delay:i*35,easing:'cubic-bezier(.5,0,.75,.4)',fill:'backwards'});
     a.onfinish=()=>fb.remove();a.oncancel=()=>fb.remove()})}
 
@@ -462,7 +462,7 @@ function startIntro(v,first){
       const tgt=k===0?hand.children[r]:document.querySelector('.op[data-seat="'+CSS.escape(id)+'"] .mini')?.children[r];if(!tgt)continue;
       const tr=rect(tgt),tw=tgt.offsetWidth||tr.width||dw*.3,th=tgt.offsetHeight||tr.height||dh*.3,tx=tr.left+tr.width/2,ty=tr.top+tr.height/2;
       const fb=document.createElement('div');fb.className='flyback';
-      fb.style.cssText+=';left:'+(cx-dw/2)+'px;top:'+(cy-dh/2)+'px;width:'+dw+'px;height:'+dh+'px';document.body.append(fb);io.fx.push(fb);
+      fb.style.cssText+=';left:'+(cx-dw/2)+'px;top:'+(cy-dh/2)+'px;--w:'+dw+'px;width:'+dw+'px;height:'+dh+'px';document.body.append(fb);io.fx.push(fb);
       const a=fb.animate([{transform:'rotate(-8deg)',opacity:0},{transform:'rotate(-8deg)',opacity:1,offset:.06},{transform:'translate('+(tx-cx)+'px,'+(ty-cy)+'px) scale('+(tw/dw)+','+(th/dh)+') rotate('+(k===0?0:(r-1)*6)+'deg)',opacity:1}],
         {duration:F,delay:Math.max(0,t0-(Date.now()-io.t0)),easing:'cubic-bezier(.35,.1,.45,1)',fill:'backwards'});
       a.onfinish=a.oncancel=()=>fb.remove()}
@@ -533,7 +533,7 @@ function startSeq(v,instant){
   if(r.why==='mazo'&&r.w!==null){T(t,()=>{const dk=$('.deck .card');if(!dk)return;const to=rect(dk);let n=0;
       for(const id of g.ctx.p){if(g.ctx.T(id)===r.w)continue;const k=v.rel(id),src=k===0?[...hand.children]:[...(document.querySelector('.op[data-seat="'+CSS.escape(id)+'"] .mini')||{children:[]}).children];
         for(const c of src){const q=rect(c);if(!q.width)continue;c.style.visibility='hidden';const fb=document.createElement('div');fb.className='flyback';
-          fb.style.cssText+=';left:'+q.left+'px;top:'+q.top+'px;width:'+q.width+'px;height:'+q.height+'px';document.body.append(fb);s.fx.push(fb);
+          fb.style.cssText+=';left:'+q.left+'px;top:'+q.top+'px;--w:'+q.width+'px;width:'+q.width+'px;height:'+q.height+'px';document.body.append(fb);s.fx.push(fb);
           if(!fb.animate){fb.remove();continue}
           fb.animate([{transform:'none'},{transform:'translate('+(to.left-q.left)+'px,'+(to.top-q.top)+'px) scale('+(to.width/q.width)+') rotate(-8deg)'}],{duration:420,delay:n++*60,easing:'cubic-bezier(.5,0,.75,.4)',fill:'backwards'}).onfinish=()=>fb.remove()}}
       const lab=mine(r.w)?(v.N===2?'¡SE FUE AL MAZO!':'¡SE FUERON AL MAZO!'):(v.N===2&&v.inG?'TE FUISTE AL MAZO':'NOS FUIMOS AL MAZO');
@@ -603,7 +603,7 @@ R.on('change',draw);
 tint(3);
 document.addEventListener('visibilitychange',draw);
 // versión: si la página quedó abierta con archivos viejos, avisa para recargar
-const BUILD='859510';let verShown=false,verAt=0;
+const BUILD='859511';let verShown=false,verAt=0;
 function checkVer(){if(typeof fetch!=='function'||verShown||Date.now()-verAt<20000)return;verAt=Date.now();
   fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/ui\.js\?v=(\w+)/);
     if(m&&m[1]!==BUILD&&!verShown){verShown=true;const d=document.createElement('div');d.className='newver';d.innerHTML='<span>HAY UNA VERSIÓN NUEVA</span><button>RECARGAR</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}}).catch(()=>{})}
