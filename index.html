@@ -392,21 +392,39 @@ main.hushed .status,main.bannered .status{opacity:0;transition:opacity .2s}
 .howto[hidden]{display:none}
 .howto .hscroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .howto h2{margin:0 0 4cqw;text-align:center;font:9cqw/1 J;color:#ffdb65;letter-spacing:.04em}
-.howto .hdeck{display:flex;justify-content:center;align-items:flex-start;gap:4cqw;margin-bottom:5cqw}
-.howto .hcols{display:flex;flex-direction:column;gap:1.6cqw}
-.howto .hrow{display:flex}
-.howto .hrow .card{width:9.6cqw;flex:none}.howto .hrow .card+.card{margin-left:-4cqw}
-.howto .hholo{position:relative;width:12cqw;display:flex;flex-direction:column}
-.howto .hholo .card{width:12cqw;flex:none}.howto .hholo .card+.card{margin-top:-9.2cqw}
-.howto .card .rank{font-size:5.6cqw}.howto .hholo .card .rank{font-size:6.4cqw;justify-self:start;align-self:start;margin:9% 0 0 10%}
-.howto .hrow .card .rank{justify-self:start;align-self:start;margin:12% 0 0 10%}
-.howto .card em{font-size:2.9cqw;padding:0 .5cqw .2cqw;border-radius:.6cqw;bottom:6%;left:7%}
-.howto .hholo .card em{bottom:auto;top:9%;left:auto;right:8%}
-.howto ol{margin:0;padding-left:7cqw;font-size:5.2cqw;line-height:1.2;color:#e9ecff}
+.howto .hdeck{display:flex;flex-direction:column;align-items:center;margin-bottom:5cqw}
+.howto .hcols{display:grid;padding-top:4.6cqw}
+.howto .hrow{grid-area:1/1;display:flex}
+.howto .hrow.r2{translate:2.4cqw -4.6cqw}.howto .hrow.r1{translate:1.2cqw -2.3cqw}
+.howto .hrow .card{width:10.4cqw;flex:none}.howto .hrow .card+.card{margin-left:-4.4cqw}
+.howto .hholo{display:flex;margin-top:4.5cqw}
+.howto .hholo .card{width:12.4cqw;flex:none}.howto .hholo .card+.card{margin-left:-3.6cqw}
+.howto .card .rank{font-size:6cqw;justify-self:start;align-self:start;margin:10% 0 0 10%}
+.howto .hholo .card .rank{font-size:7cqw}
+.howto .hcap{margin-top:2.4cqw;font:4.2cqw/1 J;color:#aab3e0;letter-spacing:.04em}
+.howto ol{margin:0;padding-left:7cqw;text-align:left;font-size:5.2cqw;line-height:1.2;color:#e9ecff}
 .howto li{margin-bottom:3cqw}.howto li b{color:#ffdb65;font-weight:normal}
 .howto .hfoot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:4cqw;padding-top:4cqw;border-top:.5cqw solid #ffffff22}
 .howto .hfoot span{font:6cqw/1 J;color:#ffdb65}
 .howto .hfoot button{padding:2.6cqw 9cqw;font:6.4cqw/1 J;color:#fff;background:#625490;border:0;border-radius:1.8cqw;box-shadow:inset 0 .8cqw #ffffff45,0 1cqw #382e66,0 1.7cqw #080d28}
+.howto .card em{font-size:3.2cqw;padding:0 .6cqw .2cqw;border-radius:.6cqw;bottom:7%;left:9%}
+.home .swap{font-size:4.4cqw;min-height:8cqw;margin-top:2cqw;width:100%;color:#9ffaff;border-style:dashed}
+.team strong small{display:inline;font-size:3.6cqw;color:#fff8db;opacity:.8;margin:0 0 0 1cqw}
+.seat.cpu span{color:#b8c3ff}
+.home .swap,.team strong small,.home .note,.waitl{display:none}
+.home .logo{font-size:20cqw}.home .logo small{margin-top:3cqw}
+.roomchip{display:flex!important;flex-direction:column;align-items:center;gap:.4cqw;min-height:0!important;padding:1.4cqw 5cqw 1.6cqw!important;background:#111936!important;border:.5cqw solid #536082!important;border-radius:2cqw!important}
+.roomchip b{font:9cqw/1 J;letter-spacing:.14em;color:#ffdb65;margin-right:-.14em}
+.roomchip span{font:3.8cqw/1 J;color:#9ffaff}
+.sizelbl{font:6cqw/1 J;color:#ffdb65;letter-spacing:.06em;text-align:center}
+.home .seat.you{background:#0f2a4a;border-color:#61efff}
+.home .seat.you span{color:#fff8db}
+.home .seat .swapa{flex:none;display:grid;place-items:center;width:9cqw;min-height:8cqw;padding:0;border:.4cqw solid #61efff;background:#0b1230;color:#61efff;border-radius:1.4cqw}
+.home .seat .swapa svg{width:5cqw;height:auto}.home .seat .swapa.left svg{scale:-1 1}
+.home .fillcpu{font-size:4.2cqw!important;min-height:7cqw!important;color:#9ffaff!important}
+.hfoot p{min-height:5cqw;font-size:4.6cqw}
+.hfoot .tiny{min-height:7cqw;font-size:4cqw;color:#8f9bd6}
+.home{gap:2cqw}
 </style>
 </head>
 <body>
@@ -428,9 +446,9 @@ main.hushed .status,main.bannered .status{opacity:0;transition:opacity .2s}
 <div class="fx"></div>
 </main>
 <script src="peerjs.min.js"></script>
-<script src="p2p.js?v=p2p1"></script>
-<script src="engine.js?v=858634"></script>
-<script src="ui.js?v=858634"></script>
+<script src="p2p.js?v=859510"></script>
+<script src="engine.js?v=859510"></script>
+<script src="ui.js?v=859510"></script>
 </body>
 </html>
 <!-- La fuente Jersey 10 (jersey10.ttf) es de The Soft Type Project Authors, con licencia SIL Open Font License 1.1: ver OFL.txt. -->

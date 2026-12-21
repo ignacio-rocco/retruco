@@ -87,7 +87,9 @@ function statusText(v,L){
   if(g.winner!==null){const t=g.tot,w=g.winner;return (w===v.myT?(v.N===2&&v.inG?'¡GANASTE LA PARTIDA!':'¡GANAMOS LA PARTIDA!'):'PERDIMOS LA PARTIDA')+' · '+t[w]+' A '+t[1-w]}
   if(st.bad)return 'ALGO FALLÓ · SALGAN Y VUELVAN A SENTARSE';
   if(show!==st){const r=g.res[show.h];return resultLine(v,r)||'MANO TERMINADA'}
-  if(v.dealing)return st.phase==='sh'?'MEZCLANDO…':'REPARTIENDO…';
+  if(v.dealing){const a=st.actor,wk=v.g.ctx.key+'|'+st.h+'|'+st.phase+'|'+a;if(dealWait.k!==wk){dealWait={k:wk,t:Date.now()};setTimeout(draw,1300)}
+    if(st.h===1&&a&&a!==v.S.me&&!R.isCpu(a)&&Date.now()-dealWait.t>1200)return 'ESPERANDO QUE '+up(R.name(a))+' TOQUE JUGAR';
+    return st.phase==='sh'?'MEZCLANDO…':'REPARTIENDO…'}
   if(v.io)return 'REPARTIENDO…';
   if(v.inG&&!v.K)return v.Kerr?'NO PUDE ABRIR TUS CARTAS':'ABRIENDO TUS CARTAS…';
   if(selected>=0&&L.play)return 'TOCÁ DE NUEVO PARA JUGAR';
@@ -249,35 +251,40 @@ function drawHome(S){
   const s=S.s,me=S.me,live=S.mode==='live'&&S.fresh&&s;
   const want=s?s.want:2,isHost=s&&s.host&&s.host[0]===me,canSize=live&&S.canPlay&&me&&(isHost||!s.host);
   const myPos=s?s.myPos:-1,myT=myPos>=0?myPos%2:0,lab=myPos>=0?['NOSOTROS','ELLOS']:['EQUIPO 1','EQUIPO 2'];
-  const seatLi=i=>{const x=s&&s.slots[i];
-    if(x){const [id,d]=x,cpu=R.isCpu(id),you=id===me;
-      return '<li class="seat '+(you?'you':cpu?'cpu':'')+(R.away(id)?' away':'')+'"><span>'+esc(you?'Vos':R.name(id))+(cpu?' <small>CPU</small>':R.away(id)?' <small>ausente</small>':'')+'</span>'+(cpu&&live&&S.canPlay?'<button type=button data-rm="'+esc(id)+'" aria-label="Sacar a '+esc(R.name(id))+'">✕</button>':'')+'</li>'}
-    return '<li class="seat empty">'+(live&&S.canPlay&&me?'<button type=button data-cpu='+i+'>+ CPU</button><button type=button class=sit data-sit='+i+'>'+(myPos>=0?'Moverme':'Sentarme')+'</button>':'<span>libre</span>')+'</li>'};
-  const col=t=>'<div class=team><strong class='+(t===myT?'nos':'ellos')+'>'+lab[t===myT?0:1]+'</strong><ul>'+Array.from({length:want},(_,i)=>i).filter(i=>i%2===t).map(seatLi).join('')+'</ul></div>';
-  const full=!!(s&&s.full),seated=myPos>=0;
-  const waitIds=s?s.waiting.map(x=>x[0]):[];
+  const seated=myPos>=0,full=!!(s&&s.full),P=window.P2P;
+  const ARROW='<svg viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 2h5V0l4 3.5L5 7V5H0z" fill="currentColor"/></svg>';
+  const canSwap=t=>!!(live&&S.canPlay&&seated&&s.slots.some((x,i)=>!x&&i%2===t));
+  /* cada jugador es una fila; la tuya lleva tu nombre y una flecha hacia el otro equipo */
+  const rows=t=>Array.from({length:want},(_,i)=>i).filter(i=>i%2===t).map(i=>{const x=s&&s.slots[i];
+    if(!x)return '<li class="seat empty"><span>libre</span></li>';
+    const id=x[0],cpu=R.isCpu(id),you=id===me,mine=cpu&&R.docOf(id).host===me;
+    const nm=you?((P&&P.myName&&P.myName())||'Vos'):R.name(id);
+    return '<li class="seat '+(you?'you':cpu?'cpu':'')+(R.away(id)?' away':'')+'"><span>'+esc(nm)+(cpu?' <small>CPU</small>':R.away(id)?' <small>ausente</small>':'')+'</span>'
+      +(you&&canSwap(1-t)?'<button type=button class="swapa '+(t===0?'right':'left')+'" data-team aria-label="Pasarme al otro equipo" title="Cambiar de equipo">'+ARROW+'</button>':'')
+      +(mine&&live&&S.canPlay?'<button type=button data-rm="'+esc(id)+'" aria-label="Sacar a '+esc(R.name(id))+'">✕</button>':'')+'</li>'}).join('');
+  const col=t=>'<div class=team><strong class='+((seated?t===myT:t===0)?'nos':'ellos')+'>EQUIPO '+(t+1)+'</strong><ul>'+rows(t)+'</ul></div>';
+  const filled=s?s.slots.filter(Boolean).length:0,miss=want-filled,spec=!!(P&&P.spectator&&P.spectator());
   let note='';
-  if(S.mode==='connecting'||(S.mode==='live'&&!S.fresh))note='Conectando con la mesa…';
+  if(S.mode==='connecting'||(S.mode==='live'&&!S.fresh))note='Conectando…';
   else if(S.mode==='nodb'||!S.canPlay)note=S.why;
-  else if(waitIds.includes(me))note='Estás en espera. Elegí un lugar libre.';
-  else if(!full)note='Completá los lugares para jugar.';
-  else if(!seated)note='La mesa está completa.';
-  const P=window.P2P,inv=live&&S.canPlay&&P&&P.code()?'Mesa '+P.code()+' · '+P.peerCount()+' conectado'+(P.peerCount()===1?'':'s')+'. Pasales el link y que toquen un lugar libre.':'';
-  put($('.home'),'<div class=logo aria-label="ReTruco"><b>Re</b>Truco<small>TRUCO URUGUAYO</small></div>'
-   +'<div class=hpanel><div class=sizes role=group aria-label="Tamaño de la mesa">'+[2,4,6].map(n=>'<button type=button data-size='+n+' aria-pressed='+(n===want)+(canSize?'':' disabled')+'>'+n/2+' vs '+n/2+'</button>').join('')+'</div>'
-   +'<div class=teams>'+col(myT)+col(1-myT)+'</div>'
-   +(live&&S.canPlay&&s&&s.slots.some(x=>!x)?'<button type=button class=fillcpu data-fill>Completar con CPU</button>':'')
-   +(waitIds.length?'<p class=waitl>En espera: '+waitIds.map(id=>esc(id===me?'vos':R.name(id))).join(', ')+'</p>':'')
-   +'<p class=note>'+esc(inv)+'</p></div>'
+  else if(!seated)note=spec?'Estás mirando':full?'Mesa completa':'';
+  else if(miss>0)note=miss===1?'Falta 1 jugador':'Faltan '+miss+' jugadores';
+  const chip=live&&S.canPlay&&P&&P.code()?'<button type=button class=roomchip data-invite aria-label="Copiar el link de la mesa"><b>'+esc(P.code())+'</b><span>'+(Date.now()<inviteAt?'¡link copiado!':(P.isPublic()?'pública':'privada')+' · tocá para invitar')+'</span></button>':'';
+  const sizes=canSize?'<div class=sizes role=group aria-label="Tamaño de la mesa">'+[2,4,6].map(n=>'<button type=button data-size='+n+' aria-pressed='+(n===want)+'>'+n/2+' vs '+n/2+'</button>').join('')+'</div>'
+    :'<div class=sizelbl>'+want/2+' VS '+want/2+'</div>';
+  put($('.home'),'<div class=logo aria-label="ReTruco"><b>Re</b>Truco<small>TRUCO URUGUAYO</small></div>'+chip
+   +'<div class=hpanel>'+sizes+'<div class=teams>'+col(0)+col(1)+'</div>'
+   +(live&&S.canPlay&&s&&s.slots.some(x=>!x)?'<button type=button class=fillcpu data-fill>+ completar con CPU</button>':'')+'</div>'
    +'<div class=hfoot><button type=button class=play data-play'+(full&&seated&&!S.busy?'':' disabled')+'>Jugar</button><p class="'+(S.mode==='nodb'||!S.canPlay?'why':'')+'">'+esc(note||'\u00a0')+'</p>'
-   +(live&&P&&P.code()?'<button type=button class=tiny data-invite>'+(Date.now()<inviteAt?'¡Link copiado!':'Invitar: copiar link')+'</button>':'')
-   +(seated&&live?'<button type=button class=tiny data-leave>'+(Date.now()<leaveArm?'Tocá de nuevo para levantarte':'Levantarme de la mesa')+'</button>':'')+'</div>');
+   +(live&&!seated&&spec?'<button type=button class=tiny data-take'+(full?' disabled':'')+'>Sentarme a jugar</button>':'')
+   +(live?'<button type=button class=tiny data-leave>'+(Date.now()<leaveArm?'Tocá de nuevo para salir':'Salir de la mesa')+'</button>':'')+'</div>');
 }
 $('.home').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset,A=R.act;
   if(d.size)A.setSize(+d.size);
   else if(d.cpu)A.addCpu(+d.cpu);
-  else if(d.sit)A.sit(+d.sit);
+  else if(d.team!==undefined)A.switchTeam();
+  else if(d.take!==undefined)A.takeSeat();
   else if(d.rm)A.removeSeat(d.rm);
   else if(d.fill!==undefined)A.fillCpu();
   else if(d.play!==undefined)A.start();
@@ -289,20 +296,23 @@ $('.home').addEventListener('click',e=>{
 const HOWTO=[['Mazo','las cartas de color van del 0 al 10, y hay 5 piezas holográficas del 11 al 15.'],
  ['Rondas','manos de 3 cartas. En cada ronda gana la carta más alta, y ganás la mano con 2 de 3.'],
  ['Truco','subí lo que vale la mano a 2, 3 o 4 puntos.'],
- ['Envido','dos del mismo color suman 20 más sus chips. Por ejemplo, el 4 y el 8 rojos son 30.'],
- ['Flor','con tres del mismo color cantás flor. Las piezas cuentan como cualquier color.']];
-let howSeen=new Set(),howForced=false;
+ ['Envido','cuentan tus 2 mejores cartas. Dos del mismo color suman 20 más sus chips: por ejemplo, el 4 y el 8 rojos son 30.'],
+ ['Flor','tres del mismo color, una pieza y dos del mismo color, o dos piezas y cualquier otra carta.']];
+let dealWait={k:'',t:0},howSeen=new Set(),howForced=false,howShowKey=null;
 const hkOf=g=>'rt_howto_'+g.ctx.key;
 function howDone(g){if(howSeen.has(g.ctx.key))return true;try{return localStorage.getItem(hkOf(g))==='1'}catch(e){return false}}
 const howEl=(()=>{const d=document.createElement('div');d.className='howto';d.hidden=true;
-  const MU=33,cd=k=>card(k,MU).replace(' pts</em>','</em>'),row=s=>'<div class=hrow>'+Array.from({length:11},(_,n)=>cd(s*11+n)).join('')+'</div>';
-  d.innerHTML='<div class=hscroll><h2>CÓMO SE JUEGA</h2><div class=hdeck><div class=hcols>'+row(0)+row(1)+row(2)+'</div><div class=hholo>'+[33,34,35,36,37].map(cd).join('')+'</div></div>'
+  const MU=33,cd=k=>card(k,MU,'',true),row=s=>'<div class="hrow r'+s+'">'+Array.from({length:11},(_,n)=>cd(s*11+n)).join('')+'</div>';
+  d.innerHTML='<div class=hscroll><h2>CÓMO SE JUEGA</h2><div class=hdeck><div class=hcols>'+row(2)+row(1)+row(0)+'</div><div class=hcap>0 AL 10 · ROJO, AZUL Y VERDE</div><div class=hholo>'+[33,34,35,36,37].map(cd).join('')+'</div><div class=hcap>PIEZAS · 11 AL 15</div></div>'
    +'<ol>'+HOWTO.map(([b,t])=>'<li><b>'+esc(b)+':</b> '+esc(t)+'</li>').join('')+'</ol></div>'
    +'<div class=hfoot><span>PRIMERO A '+K0.GOAL+'</span><button type=button>JUGAR</button></div>';
-  d.querySelector('.hfoot button').onclick=()=>{d.hidden=true;howForced=false;const v=prevV;if(v&&!v.home){howSeen.add(v.g.ctx.key);try{localStorage.setItem(hkOf(v.g),'1')}catch(e){}}draw()};
+  d.querySelector('.hfoot button').onclick=()=>{d.hidden=true;howForced=false;const v=prevV;if(v&&!v.home){howSeen.add(v.g.ctx.key);try{localStorage.setItem(hkOf(v.g),'1')}catch(e){}}draw();R.setHold(HOLD,true)};
   main.append(d);return d})();
-function howNeeded(v){if(howForced)return true;if(!v||v.home||!v.inG||v.g.winner!==null)return false;const st=v.st;
-  return st.h===1&&!Object.values(st.used||{}).some(x=>x.length)&&!howDone(v.g)}
+function howNeeded(v){if(howForced)return true;if(!v||v.home||!v.inG||v.g.winner!==null)return false;if(howDone(v.g))return false;
+  if(howShowKey===v.g.ctx.key)return true;const st=v.st;
+  const need=st.h===1&&!Object.values(st.used||{}).some(x=>x.length);if(need)howShowKey=v.g.ctx.key;return need}
+// mientras la pantalla de reglas del inicio está abierta, este teléfono no mezcla ni reparte, así nadie arranca antes
+const HOLD=(g,st)=>!howForced&&!howEl.hidden&&st.h===1&&howShowKey===g.ctx.key;R.setHold(HOLD);
 
 /* ---- menú de la partida ---- */
 const dev=$('.dev');
@@ -312,7 +322,7 @@ function drawMenu(v){
   const inG=v&&!v.home&&v.inG;
   put(dev,'<div class=top><b>Menú</b><button type=button data-close aria-label="Cerrar">✕</button></div><div class=mlist>'
    +(inG?'<button type=button data-a=restart>Volver a empezar</button><button type=button data-a=end class="'+(Date.now()<stopArm?'warn':'')+'">'+(Date.now()<stopArm?'Tocá de nuevo: termina para todos':'Terminar la partida')+'</button><button type=button data-a=home>Armar otra partida</button>':'')
-   +(S.s&&S.s.myPos>=0?'<button type=button data-a=leave class="'+(Date.now()<leaveArm?'warn':'')+'">'+(Date.now()<leaveArm?'Tocá de nuevo para levantarte':'Levantarme de la mesa')+'</button>':'')
+   +(S.s&&S.s.myPos>=0?'<button type=button data-a=leave class="'+(Date.now()<leaveArm?'warn':'')+'">'+(Date.now()<leaveArm?'Tocá de nuevo para salir':'Salir de la mesa')+'</button>':'')
    +'<button type=button data-a=howto>Cómo se juega</button><button type=button data-m=rules>Reglas</button>'
    +(S.isOwner&&S.s&&S.s.L.length?'<button type=button data-a=clear class="'+(Date.now()<clearArm?'warn':'')+'">'+(Date.now()<clearArm?'Tocá de nuevo para vaciar':'Vaciar la mesa')+'</button>':'')+'</div>'
    +(S.reactOk&&S.canPlay?'<h3>Decir algo</h3><div class=reacts>'+K0.REACTS.map((r,i)=>'<button type=button data-r='+i+'>'+esc(r)+'</button>').join('')+'</div>':'')
@@ -593,7 +603,7 @@ R.on('change',draw);
 tint(3);
 document.addEventListener('visibilitychange',draw);
 // versión: si la página quedó abierta con archivos viejos, avisa para recargar
-const BUILD='858634';let verShown=false,verAt=0;
+const BUILD='859510';let verShown=false,verAt=0;
 function checkVer(){if(typeof fetch!=='function'||verShown||Date.now()-verAt<20000)return;verAt=Date.now();
   fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/ui\.js\?v=(\w+)/);
     if(m&&m[1]!==BUILD&&!verShown){verShown=true;const d=document.createElement('div');d.className='newver';d.innerHTML='<span>HAY UNA VERSIÓN NUEVA</span><button>RECARGAR</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}}).catch(()=>{})}

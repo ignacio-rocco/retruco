@@ -22,6 +22,12 @@ Es una carpeta de archivos estáticos, sin build.
   Las jugadas no pasan por ahí. Para usar uno propio: `window.RT_PEER={host,port,path,secure,key}` antes de cargar `p2p.js`.
 - `engine.js` (reglas, mental poker, CPUs) y `ui.js` casi no cambiaron.
 
+## Mesas públicas y espectadores
+
+- **Lista de mesas:** sin servidor propio. El primer navegador que lo logra se queda con el id fijo `retruco-dir1` y hace de directorio; los hosts de mesas públicas le avisan y quien está en la pantalla de entrada se suscribe. Si ese navegador se va, los demás reintentan con un retraso al azar y otro toma su lugar. Si nadie está conectado, la lista está vacía y alcanza con el código.
+- **Sentarse solo:** quien entra queda sentado en el equipo con menos gente; la flecha junto a tu nombre te pasa al otro equipo si tiene lugar.
+- **Espectadores:** "Entrar solo a mirar" (o una mesa completa) deja mirar sin sentarse; después se puede tocar "Sentarme a jugar". Las cartas de los jugadores siguen ocultas para quien mira.
+
 ## Límites conocidos
 
 - Si el host cierra la pestaña, la mesa se corta. Los demás ven un aviso y cualquiera puede **"Ser el nuevo host"**: la partida se conserva y el resto entra con el código nuevo.

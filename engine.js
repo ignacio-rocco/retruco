@@ -228,7 +228,7 @@ function game(s){
 
 /* ---------- State ---------- */
 let db=null,user=null,room=null,me=null,isOwner=false,canPlay=true,mode='connecting',fresh=false,why='';
-let players=new Map(),busy=false,lastM=null,reactOk=true,wq=Promise.resolve();
+let players=new Map(),left=false,autoAt=0,busy=false,lastM=null,reactOk=true,wq=Promise.resolve();
 const done=new Set(),names={},asked=new Set(),lastSeen={},hands={},overSeen={},seenCalls={},botDue={},t0=Date.now();
 const REACTS=['¡Bien jugado!','¡Uy!','¡Qué suerte!','Buena partida'];
 const CPU_NAMES=['Luna','Nico','Sofi','Tito','Coca','Pocho','Chela','Beto','Pato','Lula'];
@@ -348,7 +348,7 @@ function teamBest(K,st,kind){
 }
 
 /* ---------- Automatic steps: deal, declare tantos, show, and CPU moves ---------- */
-let lastS=null,lastG=null;
+let lastS=null,lastG=null,holdFn=null;
 function tick(){
   if(mode!=='live'){lastS=null;lastG=null;notify();return}
   const s=compute();
@@ -356,6 +356,7 @@ function tick(){
   const g=s.m?game(s):null;lastS=s;lastG=g;
   if(g&&seed&&(g.live.phase==='play'||g.live.phase==='show'))for(const id of g.ctx.p)if(mine(id))loadHand(g,g.live,id);
   if(g&&seed&&g.prev&&g.prev.over)for(const id of g.ctx.p)if(mine(id))loadHand(g,g.prev,id);
+  if(fresh&&!busy&&canPlay&&me&&!left&&!(window.P2P&&P2P.spectator&&P2P.spectator())&&!s.seated&&Date.now()-autoAt>2500){const f=pickSeat(s);if(f>=0){autoAt=Date.now();sit(f);return}}
   if(fresh&&!busy&&canPlay&&s.seats){for(const [id] of s.seats)if(mine(id)&&auto(s,g,id))return}
   if(g)noteCalls(g);
   notify();
@@ -379,6 +380,7 @@ function auto(s,g,id){
   if(P.dh!==pub){const k='dh:'+id+'|'+pub;if(done.has(k))return false;done.add(k);write(()=>upd(id,{dh:pub}),()=>done.delete(k));return true}
   const st=g.live;
   if(g.winner!==null||st.over||st.bad||st.actor!==id)return false;
+  if(holdFn&&holdFn(g,st))return false;
   const L=label(g,st.h);
   if(st.phase==='sh'||st.phase==='rl'){
     if(st.phase==='sh'&&st.k===0&&g.prev&&g.prev.over){const wait=readyNext(g);if(wait>0){setTimeout(tick,Math.min(wait,1000)+50);return false}}
@@ -510,6 +512,19 @@ function rematch(){
   write(async()=>{for(const id of x.g.ctx.p)if(mine(id))await upd(id,{g:x.g.G+1,cur:null,old:null,log:[],nx:0})});
 }
 const fresh0=pos=>({seated:true,joinedAt:Date.now(),at:Date.now(),pos,match:null,g:1,cur:null,old:null,log:[],nx:0,n:Date.now()});
+/* Quien entra se sienta solo, en el equipo con menos gente que tenga lugar. */
+function pickSeat(s){
+  const occ=[0,0];s.slots.forEach((x,i)=>{if(x)occ[i%2]++});
+  const free=t=>s.slots.findIndex((x,i)=>!x&&i%2===t);
+  const ts=[0,1].filter(t=>free(t)>=0).sort((a,b)=>occ[a]-occ[b]||a-b);
+  return ts.length?free(ts[0]):-1;
+}
+function takeSeat(){if(window.P2P&&P2P.setSpectator)P2P.setSpectator(false);autoAt=0;tick()}
+function switchTeam(){
+  if(!lastS||lastS.myPos<0)return;
+  const t=1-lastS.myPos%2,f=lastS.slots.findIndex((x,i)=>!x&&i%2===t);
+  if(f>=0)sit(f);
+}
 function sit(pos){
   if(!canPlay||!me)return;
   write(async()=>{
@@ -537,7 +552,7 @@ function removeSeat(id){if(isCpu(id))write(()=>del(id));else if(id===me)leave()}
 function setSize(n){if(![2,4,6].includes(n)||!canPlay||!me)return;write(async()=>{if(docOf(me).seated)await upd(me,{want:n,stop:Date.now()});else await put(me,{...fresh0(0),want:n,dh:dhMemo[me]||null})})}
 function start(){write(()=>upd(me,{start:Date.now()}))}
 function stop(){write(()=>upd(me,{stop:Date.now()}))}
-function leave(){write(async()=>{for(const id of [...players.keys()])if(isCpu(id)&&docOf(id).host===me)await del(id);await del(me)})}
+function leave(){left=true;write(async()=>{for(const id of [...players.keys()])if(isCpu(id)&&docOf(id).host===me)await del(id);await del(me)}).then(()=>{if(window.P2P&&window.P2P.exit)window.P2P.exit()})}
 function clearAll(){write(async()=>{for(const id of [...players.keys()])await del(id)})}
 function react(i){if(room&&REACTS[i])room.emit('react',{t:i}).catch(e=>{if(e&&e.code==='not_permitted'){reactOk=false;notify()}})}
 
@@ -604,10 +619,10 @@ return {
   state(){const g=lastG,st=g&&g.live,K=g&&lastS&&lastS.meIn&&st?(hands[label(g,st.h)+'|'+me]||null):null;
     const Kp=g&&g.prev&&lastS&&lastS.meIn?know(g,g.prev,me):null;
     return {mode,fresh,why:mode==='nodb'?WHY.nodb:(why?WHY[why]:seedErr?WHY.seed:''),canPlay,me,busy,isOwner,reactOk:reactOk&&!!room,s:lastS,g,K,Kp}},
-  legal,name:nm,isCpu,away:isAway,watchers,docOf,teamBest:(K,st,kind)=>{if(!K)return null;K.self=me;return teamBest(K,st,kind)},
+  setHold:(fn,go)=>{holdFn=fn;if(go)tick()},legal,name:nm,isCpu,away:isAway,watchers,docOf,teamBest:(K,st,kind)=>{if(!K)return null;K.self=me;return teamBest(K,st,kind)},
   card:{suit,num,ev,isP,power,cname,okCard,envPick,florOf},
   consts:{GOAL,LV,CAP,EN,REACTS,sumEnv,nextEnv},
-  act:{sit,addCpu,fillCpu,removeSeat,setSize,start,stop,leave,clearAll,playCard,sing,answer,fold,envCall,florCall,envAns,nextHand,rematch,react}
+  act:{takeSeat,switchTeam,sit,addCpu,fillCpu,removeSeat,setSize,start,stop,leave,clearAll,playCard,sing,answer,fold,envCall,florCall,envAns,nextHand,rematch,react}
 };
 
 })();
