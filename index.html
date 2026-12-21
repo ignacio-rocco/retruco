@@ -8,8 +8,10 @@
 <link rel="preload" href="jersey10.ttf" as="font" type="font/ttf" crossorigin>
 <style>
 @font-face{font-family:J;src:url(jersey10.ttf) format('truetype');font-display:block}
-*{box-sizing:border-box}body{margin:0;background:#061333;color:#fff8db;text-align:center;font:5cqw J;overflow:hidden}canvas.bg,body:after{position:fixed;inset:0;width:100%;height:100%}body:after{content:'';pointer-events:none;background:repeating-linear-gradient(#03102a0d 0 1px,transparent 1px 3px)}
-main{height:100dvh;width:min(100vw,60dvh);margin:auto;position:relative;container-type:size;text-shadow:0 .55cqw #07112f}
+*{box-sizing:border-box}body{margin:0;background:#061333;color:#fff8db;text-align:center;font:16px J;overflow:hidden}canvas.bg,body:after{position:fixed;inset:0;width:100%;height:100%}body:after{content:'';pointer-events:none;background:repeating-linear-gradient(#03102a0d 0 1px,transparent 1px 3px)}
+main{height:100dvh;width:min(100vw,60dvh);margin:auto;position:relative;container-type:size}
+/* cqw no se resuelve contra el propio contenedor: tamaño base y sombra van en los hijos de main */
+:where(main)>*{font-size:5cqw;text-shadow:0 .55cqw #07112f}
 header,footer,.row{display:flex;align-items:center;justify-content:center;position:absolute;width:100%;gap:2cqw}
 header{top:2.4%;font-size:5.6cqw}header div,footer button,.turn{border:.65cqw solid #090d29;border-radius:2cqw;background:#111936;box-shadow:inset 0 0 0 .6cqw #536082,0 1cqw #070e29}
 header div{width:31%;display:flex;align-items:center;justify-content:space-around;height:min(13cqw,7cqh)}
@@ -87,7 +89,8 @@ footer{bottom:3.5%}
 .card i{width:26%}.card i svg{width:100%}
 .rank{font:19cqw/.85 J;color:#fffbe9;text-shadow:0 .055em var(--dark);-webkit-text-stroke:.045em var(--dark);paint-order:stroke fill}
 .hand .rank{font-size:27cqw}.deck .rank{font-size:13cqw}
-.card.dd .rank{letter-spacing:-.09em;scale:.84}
+.card.dd .rank{letter-spacing:.05em;scale:.78}
+.card.holo.dd .rank{letter-spacing:.08em}
 .pile .rank{font-size:7cqw;justify-self:start;margin-left:9%}
 .pile .won .rank{justify-self:center;margin:0}
 .pile i:first-child svg{display:block}
@@ -386,8 +389,8 @@ main.hushed .status,main.bannered .status{opacity:0;transition:opacity .2s}
 .ahead.nos{outline-color:#61efff}.ahead.nos:after{color:#61efff;border-color:#61efff}
 .ahead.ellos{outline-color:#ff8984}.ahead.ellos:after{color:#ff8984;border-color:#ff8984}
 .ahead.tie{outline-color:#b8c3ff}.ahead.tie:after{color:#b8c3ff;border-color:#b8c3ff}
-.newver{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 2cqh);translate:-50% 0;z-index:90;display:flex;gap:3cqw;align-items:center;padding:2cqw 3.5cqw;background:#1b1f45;border:.5cqw solid #f2b134;border-radius:2cqw;box-shadow:0 1.5cqw #080d28;font-size:4.6cqw;white-space:nowrap}
-.newver button{background:#f2b134;color:#1b1f45;border:0;border-radius:1.4cqw;padding:1cqw 3cqw;font-size:4.6cqw}
+.newver{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);translate:-50% 0;z-index:90;display:flex;gap:14px;align-items:center;padding:9px 16px;background:#1b1f45;border:2px solid #f2b134;border-radius:10px;box-shadow:0 4px #080d28;font:20px J;white-space:nowrap}
+.newver button{background:#f2b134;color:#1b1f45;border:0;border-radius:7px;padding:4px 14px;font:20px J;cursor:pointer}
 .howto{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;background:#071233f2;padding:calc(env(safe-area-inset-top) + 4cqw) 5cqw calc(env(safe-area-inset-bottom) + 4cqw)}
 .howto[hidden]{display:none}
 .howto .hscroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -448,9 +451,9 @@ main.hushed .status,main.bannered .status{opacity:0;transition:opacity .2s}
 <div class="fx"></div>
 </main>
 <script src="peerjs.min.js"></script>
-<script src="p2p.js?v=859511"></script>
-<script src="engine.js?v=859511"></script>
-<script src="ui.js?v=859511"></script>
+<script src="p2p.js?v=859512"></script>
+<script src="engine.js?v=859512"></script>
+<script src="ui.js?v=859512"></script>
 </body>
 </html>
 <!-- La fuente Jersey 10 (jersey10.ttf) es de The Soft Type Project Authors, con licencia SIL Open Font License 1.1: ver OFL.txt. -->
