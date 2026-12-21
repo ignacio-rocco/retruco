@@ -13,7 +13,7 @@ const COL=[['rojo','#ff8462','#e93135','#981739'],['azul','#39dfff','#1678ee','#
 function card(k,mu,cls,noPts){
   const s=C.suit(k),n=C.num(k),[name,l,c,d]=COL[s],hasMu=C.okCard(mu);
   const mc=hasMu&&s===C.suit(mu),pz=hasMu&&C.isP(k,mu),pts=hasMu?C.ev(k,mu):null;
-  return '<div class="card'+(s===3?' holo':'')+(n>=10?' dd':'')+(mc?' mcolor':'')+(pz?' pieza':'')+(cls?' '+cls:'')+'" aria-label="'+n+' '+name+(pz?', pieza':'')+(pts!==null?', '+pts+' de envido':'')+'" style="--light:'+l+';--base:'+c+';--dark:'+d+'"><span class="rank">'+n+'</span>'+(pts!==null&&!noPts?'<em>'+pts+' pts</em>':'')+'</div>';
+  return '<div class="card'+(s===3?' holo':'')+(n>=10?' dd':'')+(mc?' mcolor':'')+(pz?' pieza':'')+(cls?' '+cls:'')+'" aria-label="'+n+' '+name+(pz?', pieza':'')+(pts!==null?', '+pts+' de envido':'')+'" style="--light:'+l+';--base:'+c+';--dark:'+d+'"><span class="rank" data-n="'+n+'">'+n+'</span>'+(pts!==null&&!noPts?'<em>'+pts+' pts</em>':'')+'</div>';
 }
 const backCard=cls=>'<div class="card back'+(cls?' '+cls:'')+'" aria-label="Mazo"><span class="rank"></span></div>';
 
@@ -603,7 +603,7 @@ R.on('change',draw);
 tint(3);
 document.addEventListener('visibilitychange',draw);
 // versión: si la página quedó abierta con archivos viejos, avisa para recargar
-const BUILD='859514';let verShown=false,verAt=0;
+const BUILD='859515';let verShown=false,verAt=0;
 function checkVer(){if(typeof fetch!=='function'||verShown||Date.now()-verAt<20000)return;verAt=Date.now();
   fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/ui\.js\?v=(\w+)/);
     if(m&&m[1]!==BUILD&&!verShown){verShown=true;const d=document.createElement('div');d.className='newver';d.innerHTML='<span>HAY UNA VERSIÓN NUEVA</span><button>RECARGAR</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}}).catch(()=>{})}

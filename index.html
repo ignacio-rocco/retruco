@@ -91,6 +91,13 @@ footer{bottom:3.5%}
 .hand .rank{font-size:27cqw}.deck .rank{font-size:13cqw}
 .card.dd .rank{letter-spacing:.05em;scale:.78}
 .card.holo.dd .rank{letter-spacing:.08em}
+/* centrado óptico: la fuente deja más aire a la derecha de cada dígito y el letter-spacing suma uno al final (medido por número) */
+.card .rank[data-n]{translate:.03em 0}
+.card .rank[data-n="10"]{translate:.042em 0}
+.card .rank[data-n="11"]{translate:.054em 0}
+.card .rank[data-n="12"],.card .rank[data-n="13"]{translate:.057em 0}
+.card .rank[data-n="14"],.card .rank[data-n="15"]{translate:.051em 0}
+.pile .card:not(.won) .rank[data-n],.howto .rank[data-n]{translate:none}
 .pile .rank{font-size:7cqw;justify-self:start;margin-left:9%}
 .pile .won .rank{justify-self:center;margin:0}
 .pile i:first-child svg{display:block}
@@ -451,9 +458,9 @@ main.hushed .status,main.bannered .status{opacity:0;transition:opacity .2s}
 <div class="fx"></div>
 </main>
 <script src="peerjs.min.js"></script>
-<script src="p2p.js?v=859514"></script>
-<script src="engine.js?v=859514"></script>
-<script src="ui.js?v=859514"></script>
+<script src="p2p.js?v=859515"></script>
+<script src="engine.js?v=859515"></script>
+<script src="ui.js?v=859515"></script>
 </body>
 </html>
 <!-- La fuente Jersey 10 (jersey10.ttf) es de The Soft Type Project Authors, con licencia SIL Open Font License 1.1: ver OFL.txt. -->
