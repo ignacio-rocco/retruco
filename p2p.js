@@ -311,8 +311,9 @@ setInterval(()=>{if(dir.hold)dirPush();dirAnnounce()},10000);
 /* ---------- pantalla de entrada ---------- */
 const css=document.createElement('style');
 css.textContent=`
-.lob{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;background:radial-gradient(120% 90% at 50% 40%,#0b1d4a,#061333 60%,#040c24);font:22px/1.15 J,sans-serif;color:#fff8db;text-align:center;padding:16px;overflow:auto}
+.lob{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;font:22px/1.15 J,sans-serif;color:#fff8db;text-align:center;padding:16px;overflow:auto}
 .lob[hidden]{display:none}
+html.inlobby main{visibility:hidden}
 .lob .box{width:min(420px,100%);display:flex;flex-direction:column;gap:14px;margin:auto 0}
 .lob .logo{font:84px/.8 J;color:#fff8db;-webkit-text-stroke:.045em #090d29;paint-order:stroke fill;text-shadow:0 .07em #090d29,0 .14em #e93135;rotate:-5deg;margin:8px 0 6px}
 .lob .logo b{font:inherit;color:#ffdb65}
@@ -333,7 +334,8 @@ css.textContent=`
 .lob p{margin:0;font-size:17px;color:#8f9bd6}
 .lob hr{border:0;border-top:2px solid #2c365e;margin:2px 0;width:100%}
 .lob h3{margin:0;font:400 20px J;color:#9ffaff;text-align:left;letter-spacing:.05em}
-.lob .tables{display:flex;flex-direction:column;gap:8px;min-height:30px}
+.lob .tables{display:flex;flex-direction:column;gap:8px;min-height:30px;max-height:min(40vh,280px);overflow:auto}
+.lob .listp{background:#0d1530}
 .lob .tables .none{color:#8f9bd6;font-size:18px;padding:4px 0}
 .lob .tables button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-size:22px;padding:6px 10px;min-height:44px}
 .lob .tables button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -349,23 +351,22 @@ const whyOf=e=>(e&&e.type==='deny'&&e.message)||WHYS[e&&e.type]||'No se pudo con
 
 let readyRes;const ready=new Promise(r=>readyRes=r);
 let offList=null;
-function closeLobby(){lob.hidden=true;lob.onclick=null;if(offList){dirL.delete(offList);offList=null}dir.lobby=false;dirKeep()}
+function closeLobby(){document.documentElement.classList.remove('inlobby');lob.hidden=true;lob.onclick=null;if(offList){dirL.delete(offList);offList=null}dir.lobby=false;dirKeep()}
 function showLobby(opts){
   opts=opts||{};
   const last=(()=>{try{return JSON.parse(LS.get('rt.last')||'null')}catch(e){return null}})();
   const hashCode=cleanCode(location.hash.slice(1));
-  lob.hidden=false;
-  lob.innerHTML='<div class=box><div class=logo><b>Re</b>Truco<small>TRUCO URUGUAYO</small></div><div class=panel>'
-    +(opts.lost?'<div class=msg>'+esc(opts.lost)+'</div>':'')
+  lob.hidden=false;document.documentElement.classList.add('inlobby');
+  lob.innerHTML='<div class=box><div class=logo><b>Re</b>Truco<small>TRUCO URUGUAYO</small></div>'
+    +'<div class=msg role=status>'+esc(opts.lost||'')+'</div>'
+    +'<div class=panel>'
     +'<label>Tu nombre<input class=name maxlength=16 autocomplete=nickname value="'+esc(myName)+'" placeholder="Cómo te ven"></label>'
-    +(opts.lost?'':'<h3>Mesas públicas</h3><div class=tables></div>')
-    +'<label class=chk><input type=checkbox class=spec> Entrar solo a mirar</label>'
-    +'<hr>'
-    +(opts.lost?'':'<button type=button class="go" data-a=host>Crear mesa nueva</button><label class=chk><input type=checkbox class=pub checked> Pública (aparece en la lista)</label>')
-    +(opts.lost?'<button type=button class="go" data-a=host>Ser el nuevo host</button>':'')
+    +(opts.lost?'<button type=button class="go" data-a=host>Ser el nuevo host</button>'
+      :'<button type=button class="go" data-a=host>Crear mesa nueva</button><label class=chk><input type=checkbox class=pub checked> Pública (aparece en la lista)</label>')
     +'<hr><label>Unirme con un código<span class=row2><input class=code maxlength=8 placeholder="CÓDIGO" value="'+esc(hashCode||'')+'"><button type=button data-a=join>Entrar</button></span></label>'
     +(last&&last.code&&!opts.lost&&Date.now()-last.at<864e5?'<button type=button class=alt data-a=resume>Retomar mesa '+esc(last.code)+(last.role==='host'?' (la hosteabas)':'')+'</button>':'')
-    +'<div class=msg role=status></div></div>'
+    +'</div>'
+    +(opts.lost?'':'<div class="panel listp"><h3>Mesas públicas</h3><div class=tables></div><label class=chk><input type=checkbox class=spec> Entrar solo a mirar</label></div>')
     +'<p>Sin cuentas ni servidor propio: una persona crea la mesa y las demás entran desde la lista, con el código o con el link. Las cartas de cada uno quedan ocultas para el resto, también para quien hostea.</p></div>';
   const $=s=>lob.querySelector(s),msg=(t,k)=>{const m=$('.msg');m.textContent=t||'';m.className='msg'+(k?' ok':'')};
   const setBusy=b=>lob.querySelectorAll('button').forEach(x=>x.disabled=b);
@@ -375,10 +376,10 @@ function showLobby(opts){
   const mirar=()=>!!$('.spec')&&$('.spec').checked;
   lob.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
     if(a==='host')run('Creando la mesa…',()=>host('',opts.lost?!!pub:$('.pub').checked));
-    else if(a==='join')run('Conectando…',()=>join($('.code').value,mirar()));
+    else if(a==='join')run('Conectando…',()=>join($('.code').value,false));
     else if(a==='table')run('Conectando…',()=>join(b.dataset.code,mirar()||b.dataset.full==='1'));
     else if(a==='resume')run('Retomando…',()=>last.role==='host'?host(last.code,!!last.pub):join(last.code))};
-  lob.onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('code'))run('Conectando…',()=>join($('.code').value,mirar()))};
+  lob.onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('code'))run('Conectando…',()=>join($('.code').value,false))};
   /* lista de mesas públicas en vivo */
   if(!opts.lost){
     const box=$('.tables');
