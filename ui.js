@@ -272,7 +272,7 @@ function drawHome(S){
   const chip=live&&S.canPlay&&P&&P.code()?'<button type=button class=roomchip data-invite aria-label="Copiar el link de la mesa"><b>'+esc(P.code())+'</b><span>'+(Date.now()<inviteAt?'¡link copiado!':(P.isPublic()?'pública':'privada')+' · tocá para invitar')+'</span></button>':'';
   const sizes=canSize?'<div class=sizes role=group aria-label="Tamaño de la mesa">'+[2,4,6].map(n=>'<button type=button data-size='+n+' aria-pressed='+(n===want)+'>'+n/2+' vs '+n/2+'</button>').join('')+'</div>'
     :'<div class=sizelbl>'+want/2+' VS '+want/2+'</div>';
-  put($('.home'),'<div class=logo aria-label="ReTruco"><b>Re</b>Truco<small>TRUCO URUGUAYO</small></div>'+chip
+  put($('.home'),'<div class=logo aria-label="ReTruco"><b>Re</b>Truco</div>'+chip
    +'<div class=hpanel>'+sizes+'<div class=teams>'+col(0)+col(1)+'</div>'
    +(live&&S.canPlay&&s&&s.slots.some(x=>!x)?'<button type=button class=fillcpu data-fill>+ completar con CPU</button>':'')+'</div>'
    +'<div class=hfoot><button type=button class=play data-play'+(full&&seated&&!S.busy?'':' disabled')+'>Jugar</button><p class="'+(S.mode==='nodb'||!S.canPlay?'why':'')+'">'+esc(note||'\u00a0')+'</p>'
@@ -603,7 +603,7 @@ R.on('change',draw);
 tint(3);
 document.addEventListener('visibilitychange',draw);
 // versión: si la página quedó abierta con archivos viejos, avisa para recargar
-const BUILD='859515';let verShown=false,verAt=0;
+const BUILD='859516';let verShown=false,verAt=0;
 function checkVer(){if(typeof fetch!=='function'||verShown||Date.now()-verAt<20000)return;verAt=Date.now();
   fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/ui\.js\?v=(\w+)/);
     if(m&&m[1]!==BUILD&&!verShown){verShown=true;const d=document.createElement('div');d.className='newver';d.innerHTML='<span>HAY UNA VERSIÓN NUEVA</span><button>RECARGAR</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}}).catch(()=>{})}

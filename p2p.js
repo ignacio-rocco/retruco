@@ -357,7 +357,7 @@ function showLobby(opts){
   const last=(()=>{try{return JSON.parse(LS.get('rt.last')||'null')}catch(e){return null}})();
   const hashCode=cleanCode(location.hash.slice(1));
   lob.hidden=false;document.documentElement.classList.add('inlobby');
-  lob.innerHTML='<div class=box><div class=logo><b>Re</b>Truco<small>TRUCO URUGUAYO</small></div>'
+  lob.innerHTML='<div class=box><div class=logo><b>Re</b>Truco</div>'
     +'<div class=msg role=status>'+esc(opts.lost||'')+'</div>'
     +'<div class=panel>'
     +'<label>Tu nombre<input class=name maxlength=16 autocomplete=nickname value="'+esc(myName)+'" placeholder="Cómo te ven"></label>'
