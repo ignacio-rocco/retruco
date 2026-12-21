@@ -367,7 +367,7 @@ function showLobby(opts){
     +(last&&last.code&&!opts.lost&&Date.now()-last.at<864e5?'<button type=button class=alt data-a=resume>Retomar mesa '+esc(last.code)+(last.role==='host'?' (la hosteabas)':'')+'</button>':'')
     +'</div>'
     +(opts.lost?'':'<div class="panel listp"><h3>Mesas públicas</h3><div class=tables></div><label class=chk><input type=checkbox class=spec> Entrar solo a mirar</label></div>')
-    +'<p>Sin cuentas ni servidor propio: una persona crea la mesa y las demás entran desde la lista, con el código o con el link. Las cartas de cada uno quedan ocultas para el resto, también para quien hostea.</p></div>';
+    +'</div>';
   const $=s=>lob.querySelector(s),msg=(t,k)=>{const m=$('.msg');m.textContent=t||'';m.className='msg'+(k?' ok':'')};
   const setBusy=b=>lob.querySelectorAll('button').forEach(x=>x.disabled=b);
   const nm=()=>{const v=$('.name').value.trim().slice(0,16);if(!v){msg('Poné tu nombre primero.');$('.name').focus();return null}myName=v;LS.set('rt.name',v);return v};

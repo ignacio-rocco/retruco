@@ -4,7 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Retruco</title>
-<meta name="description" content="ReTruco: juego de cartas con rondas, truco, envido y flor, de a 2, 4 o 6 jugadores y con CPUs. Se juega directo entre navegadores, sin cuentas.">
+<meta name="description" content="Truco, envido y flor con amigos o contra la CPU, de a 2, 4 o 6 jugadores. Se juega directo en el navegador, sin cuentas.">
+<meta name="theme-color" content="#061333">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ReTruco">
+<meta property="og:title" content="ReTruco">
+<meta property="og:description" content="Truco, envido y flor con amigos o contra la CPU, de a 2, 4 o 6 jugadores. Se juega directo en el navegador, sin cuentas.">
+<meta property="og:url" content="https://joaquinrok.github.io/retruco/">
+<meta property="og:locale" content="es_LA">
+<meta property="og:image" content="https://joaquinrok.github.io/retruco/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ReTruco: el logo y tres cartas de colores">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ReTruco">
+<meta name="twitter:description" content="Truco, envido y flor con amigos o contra la CPU, de a 2, 4 o 6 jugadores. Se juega directo en el navegador, sin cuentas.">
+<meta name="twitter:image" content="https://joaquinrok.github.io/retruco/preview.jpg">
 <link rel="preload" href="jersey10.ttf" as="font" type="font/ttf" crossorigin>
 <style>
 @font-face{font-family:J;src:url(jersey10.ttf) format('truetype');font-display:block}
@@ -437,6 +456,10 @@ main.hushed .status,main.bannered .status{opacity:0;transition:opacity .2s}
 .home{gap:2cqw}
 .flyback{--w:40px;border:calc(var(--w)*.1) solid #fff1ce;border-radius:calc(var(--w)*.13);box-shadow:0 calc(var(--w)*.1) #090d29;
  background:repeating-linear-gradient(45deg,transparent 0 calc(var(--w)*.23),#aa81ff88 calc(var(--w)*.23) calc(var(--w)*.3)),repeating-linear-gradient(-45deg,#44238e 0 calc(var(--w)*.23),#9671ef calc(var(--w)*.23) calc(var(--w)*.3))}
+.dev .reacts{margin-bottom:2.5cqw}
+.dev .mrow{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;margin-bottom:2.5cqw}
+.dev .acts{border-top:.5cqw solid #2c365e;padding-top:2.5cqw;margin:0}
+.dev .acts .out:not(.warn){color:#ff9a94}
 </style>
 </head>
 <body>
@@ -458,9 +481,9 @@ main.hushed .status,main.bannered .status{opacity:0;transition:opacity .2s}
 <div class="fx"></div>
 </main>
 <script src="peerjs.min.js"></script>
-<script src="p2p.js?v=859516"></script>
-<script src="engine.js?v=859516"></script>
-<script src="ui.js?v=859516"></script>
+<script src="p2p.js?v=859517"></script>
+<script src="engine.js?v=859517"></script>
+<script src="ui.js?v=859517"></script>
 </body>
 </html>
 <!-- La fuente Jersey 10 (jersey10.ttf) es de The Soft Type Project Authors, con licencia SIL Open Font License 1.1: ver OFL.txt. -->

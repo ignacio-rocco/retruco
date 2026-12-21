@@ -46,7 +46,7 @@ function tablePos(k,N){
 }
 
 /* ---- estado de la pantalla ---- */
-let seq=null,rest=null,seqKey='',lastTk='',decAt={},decTimer={},gatherKey='',intro=null,introKey='',dropKey='',dropUntil=0,skipT=0,selected=-1,fromRect=null,envMenu=false,foldArm=0,stopArm=0,leaveArm=0,clearArm=0,tmpMsg=null,tmpUntil=0,prevV=null,lastKey='',dealKey='',bubbles={};
+let seq=null,rest=null,seqKey='',lastTk='',decAt={},decTimer={},gatherKey='',intro=null,introKey='',dropKey='',dropUntil=0,skipT=0,selected=-1,fromRect=null,envMenu=false,foldArm=0,stopArm=0,leaveArm=0,restartArm=0,tmpMsg=null,tmpUntil=0,prevV=null,lastKey='',dealKey='',bubbles={};
 let inviteAt=0,menuOpen=false,menuMode='menu',toastT=0;
 const TAG={};
 function toast(t){let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');main.append(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),4200)}
@@ -319,13 +319,14 @@ const dev=$('.dev');
 function drawMenu(v){
   if(dev.hidden)return;const S=R.state(),A=R.act;
   if(menuMode==='rules'){put(dev,'<div class=top><button type=button data-m=menu>‹ Menú</button><b>Reglas</b><button type=button data-close aria-label="Cerrar">✕</button></div><ul>'+RULES.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>');return}
-  const inG=v&&!v.home&&v.inG;
-  put(dev,'<div class=top><b>Menú</b><button type=button data-close aria-label="Cerrar">✕</button></div><div class=mlist>'
-   +(inG?'<button type=button data-a=restart>Volver a empezar</button><button type=button data-a=end class="'+(Date.now()<stopArm?'warn':'')+'">'+(Date.now()<stopArm?'Tocá de nuevo: termina para todos':'Terminar la partida')+'</button><button type=button data-a=home>Armar otra partida</button>':'')
-   +(S.s&&S.s.myPos>=0?'<button type=button data-a=leave class="'+(Date.now()<leaveArm?'warn':'')+'">'+(Date.now()<leaveArm?'Tocá de nuevo para salir':'Salir de la mesa')+'</button>':'')
-   +'<button type=button data-a=howto>Cómo se juega</button><button type=button data-m=rules>Reglas</button>'
-   +(S.isOwner&&S.s&&S.s.L.length?'<button type=button data-a=clear class="'+(Date.now()<clearArm?'warn':'')+'">'+(Date.now()<clearArm?'Tocá de nuevo para vaciar':'Vaciar la mesa')+'</button>':'')+'</div>'
-   +(S.reactOk&&S.canPlay?'<h3>Decir algo</h3><div class=reacts>'+K0.REACTS.map((r,i)=>'<button type=button data-r='+i+'>'+esc(r)+'</button>').join('')+'</div>':'')
+  const inG=v&&!v.home&&v.inG,sure=(t,on)=>Date.now()<t?on:null;
+  put(dev,'<div class=top><b>Menú</b><button type=button data-close aria-label="Cerrar">✕</button></div>'
+   +(S.reactOk&&S.canPlay?'<div class=reacts>'+K0.REACTS.map((r,i)=>'<button type=button data-r='+i+'>'+esc(r)+'</button>').join('')+'</div>':'')
+   +'<div class=mrow><button type=button data-a=howto>Cómo se juega</button><button type=button data-m=rules>Reglas</button></div>'
+   +'<div class="mlist acts">'
+   +(inG?'<button type=button data-a=restart class="'+(Date.now()<restartArm?'warn':'')+'">'+(Date.now()<restartArm?'Tocá de nuevo: reinicia para todos':'Volver a empezar')+'</button>'
+        +'<button type=button data-a=home class="'+(Date.now()<stopArm?'warn':'')+'">'+(Date.now()<stopArm?'Tocá de nuevo: vuelve para todos':'Volver a la mesa')+'</button>':'')
+   +(S.s&&S.s.myPos>=0?'<button type=button data-a=leave class="out '+(Date.now()<leaveArm?'warn':'')+'">'+(Date.now()<leaveArm?'Tocá de nuevo para salir':'Salir de la mesa')+'</button>':'')+'</div>'
    +(still.matches?'<label><input type=checkbox'+(document.documentElement.classList.contains('motion')?' checked':'')+'> Tu teléfono pide reducir movimiento. Mostrar las animaciones igual</label>':''));
 }
 const openMenu=()=>{dev.hidden=!dev.hidden;menuMode='menu';cache.delete(dev);drawMenu(prevV)};
@@ -337,12 +338,10 @@ dev.addEventListener('click',e=>{
   if(d.m){menuMode=d.m;drawMenu(prevV);return}
   if(d.r){A.react(+d.r);dev.hidden=true;return}
   const arm=(get,set,fn)=>{if(Date.now()<get()){set(0);fn();dev.hidden=true}else{set(Date.now()+3000);drawMenu(prevV);setTimeout(()=>drawMenu(prevV),3050)}};
-  if(d.a==='restart'){A.rematch();dev.hidden=true}
-  else if(d.a==='end')arm(()=>stopArm,x=>stopArm=x,()=>A.stop());
-  else if(d.a==='home'){A.stop();dev.hidden=true}
+  if(d.a==='restart')arm(()=>restartArm,x=>restartArm=x,()=>A.rematch());
+  else if(d.a==='home')arm(()=>stopArm,x=>stopArm=x,()=>A.stop());
   else if(d.a==='howto'){dev.hidden=true;howForced=true;howEl.hidden=false}
   else if(d.a==='leave')arm(()=>leaveArm,x=>leaveArm=x,()=>A.leave());
-  else if(d.a==='clear')arm(()=>clearArm,x=>clearArm=x,()=>A.clearAll());
 });
 dev.addEventListener('change',e=>{document.documentElement.classList.toggle('motion',e.target.checked)});
 const RULES=['Mazo de 38: rojo, azul y verde del 0 al 10, y cinco holográficas del 11 al 15. Se reparten 3 cartas a cada uno.',
@@ -603,7 +602,7 @@ R.on('change',draw);
 tint(3);
 document.addEventListener('visibilitychange',draw);
 // versión: si la página quedó abierta con archivos viejos, avisa para recargar
-const BUILD='859516';let verShown=false,verAt=0;
+const BUILD='859517';let verShown=false,verAt=0;
 function checkVer(){if(typeof fetch!=='function'||verShown||Date.now()-verAt<20000)return;verAt=Date.now();
   fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/ui\.js\?v=(\w+)/);
     if(m&&m[1]!==BUILD&&!verShown){verShown=true;const d=document.createElement('div');d.className='newver';d.innerHTML='<span>HAY UNA VERSIÓN NUEVA</span><button>RECARGAR</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}}).catch(()=>{})}
