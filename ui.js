@@ -296,7 +296,7 @@ $('.home').addEventListener('click',e=>{
 const HOWTO=[['Mazo','las cartas de color van del 0 al 10, y hay 5 piezas holográficas del 11 al 15.'],
  ['Rondas','manos de 3 cartas. En cada ronda gana la carta más alta, y ganás la mano con 2 de 3.'],
  ['Truco','subí lo que vale la mano a 2, 3 o 4 puntos.'],
- ['Envido','cuentan tus 2 mejores cartas. Dos del mismo color suman 20 más sus chips: por ejemplo, el 4 y el 8 rojos son 30.'],
+ ['Envido','cuentan tus 2 mejores cartas. Dos del mismo color suman 20 más sus puntos: por ejemplo, el 4 (7) y el 3 (6) rojos son 33.'],
  ['Flor','tres del mismo color, una pieza y dos del mismo color, o dos piezas y cualquier otra carta.']];
 let dealWait={k:'',t:0},howSeen=new Set(),howForced=false,howShowKey=null;
 const hkOf=g=>'rt_howto_'+g.ctx.key;
@@ -349,9 +349,9 @@ const RULES=['Mazo de 38: rojo, azul y verde del 0 al 10, y cinco holográficas 
  'Gana la mano el equipo que gana dos rondas. Arranca valiendo 1. La partida es a 20.',
  'Truco vale 2, retruco 3 y vale cuatro 4. Solo puede subir el equipo que aceptó. Si no quieren, el que cantó se lleva lo que valía.',
  'Al mazo: tu equipo deja la mano y tus cartas no se muestran.',
- 'Envido de cada carta (el número chico): el 0 vale 10, del 1 al 4 el doble, del 5 al 7 nada, del 8 al 10 vale 2, y las holográficas el doble (22 a 30).',
- 'Envido: dos del mismo color suman 20 más sus valores. Con una holográfica, la holográfica más tu mejor otra carta (otra holográfica vale 2). Si no, tu mejor carta sola. Se canta en la primera ronda, antes de jugar tu carta: envido 2, real envido 3, falta envido lo que le falta al que va ganando.',
- 'Flor: tres del mismo color, una holográfica con dos del mismo color, o dos holográficas con cualquier otra. Es obligatoria: si la tenés, la cantás antes de tirar tu primera carta. Cada flor vale 3, y en mesas de 4 y 6 suman todas las flores del equipo. Si el otro equipo se achica, se lleva 1 más. Con contraflor, la mejor flor se lleva 3 por cada flor de la mesa. La flor anula el envido, aunque ya se haya cantado, si el que la tiene todavía no tiró su primera carta.',
+ 'Envido de cada carta (el número chico): el 0 vale 7, del 1 al 4 valen 4 a 7, del 5 al 7 valen 0, del 8 al 10 valen 1 a 3, y las holográficas valen 27, 27, 28, 29 y 30.',
+ 'Envido: dos del mismo color suman 20 más sus valores. Con una holográfica, su valor más tu mejor otra carta. Si no, tu mejor carta sola. Se canta en la primera ronda, antes de jugar tu carta: envido 2, real envido 3, falta envido lo que le falta al que va ganando.',
+ 'Flor: tres del mismo color (20 más sus valores), una holográfica con dos del mismo color, o dos holográficas con cualquier otra (una 2ª o 3ª holográfica suma su valor menos 20: 7 a 9). Es obligatoria: si la tenés, la cantás antes de tirar tu primera carta. Cada flor vale 3, y en mesas de 4 y 6 suman todas las flores del equipo. Si el otro equipo se achica, se lleva 1 más. Con contraflor, la mejor flor se lleva 3 por cada flor de la mesa. La flor anula el envido, aunque ya se haya cantado, si el que la tiene todavía no tiró su primera carta.',
  'En equipos ves las cartas de tus compañeros. Cualquiera canta en su turno y contesta el pie del otro equipo.'];
 
 /* ---- tu mano: tocar para elegir, tocar de nuevo para jugar ---- */
@@ -602,7 +602,7 @@ R.on('change',draw);
 tint(3);
 document.addEventListener('visibilitychange',draw);
 // versión: si la página quedó abierta con archivos viejos, avisa para recargar
-const BUILD='859517';let verShown=false,verAt=0;
+const BUILD='859518';let verShown=false,verAt=0;
 function checkVer(){if(typeof fetch!=='function'||verShown||Date.now()-verAt<20000)return;verAt=Date.now();
   fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/ui\.js\?v=(\w+)/);
     if(m&&m[1]!==BUILD&&!verShown){verShown=true;const d=document.createElement('div');d.className='newver';d.innerHTML='<span>HAY UNA VERSIÓN NUEVA</span><button>RECARGAR</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}}).catch(()=>{})}

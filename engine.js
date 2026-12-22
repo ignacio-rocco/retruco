@@ -36,10 +36,10 @@ const suit=k=>k>=33?HOLO:Math.floor(k/11),num=k=>k>=33?k-22:k%11;
 const okCard=k=>Number.isInteger(k)&&k>=0&&k<DECK;
 const power=(k,mu)=>num(k);
 const cname=k=>num(k)+' '+SUITS[suit(k)].n;
-/* Envido de cada carta: el 0 vale 10, del 1 al 4 el doble, del 5 al 7 nada, del 8 al 10 dos, y las holográficas el doble (22 a 30). */
+/* Envido de cada carta: el 0 vale 7, del 1 al 4 valen 4 a 7, del 5 al 7 valen 0, del 8 al 10 valen 1 a 3, y las holográficas valen 27, 27, 28, 29 y 30 (la 2ª o 3ª suma su valor menos 20). */
 const isP=(k,mu)=>suit(k)===HOLO;
-const ev=(k,mu)=>isP(k)?2*num(k):num(k)===0?10:num(k)<=4?2*num(k):num(k)<=7?0:2;
-const unit=(k,mu)=>isP(k)?2:ev(k);
+const ev=(k,mu)=>isP(k)?Math.max(27,num(k)+15):num(k)===0?7:num(k)<=4?num(k)+3:num(k)<=7?0:num(k)-7;
+const unit=(k,mu)=>isP(k)?ev(k)-20:ev(k);
 function envPick(cs,mu){
   const ps=cs.filter(k=>isP(k)).sort((a,b)=>num(b)-num(a));
   if(ps.length){const top=ps[0],rest=cs.filter(k=>k!==top).sort((a,b)=>unit(b)-unit(a));return {v:ev(top)+(rest.length?unit(rest[0]):0),use:rest.length?[top,rest[0]]:[top]}}
@@ -152,7 +152,7 @@ function replay(ctx,h,tb){
       return false;
     }
     if(e&&e.state==='decl'){
-      const t=T(a),first=t===manoT,max=e.kind==='envido'?40:48;
+      const t=T(a),first=t===manoT,max=e.kind==='envido'?37:47;
       if(ev.t==='tantos'&&Number.isInteger(ev.v)&&ev.v>=0&&ev.v<=max&&team(t).includes(ev.who)&&(first||ev.v>e.decl[manoT].v)){e.decl[t]={v:ev.v,who:ev.who};st.calls.push({a,t:'tantos',v:ev.v,who:ev.who})}
       else if(ev.t==='buenas'&&!first){e.decl[t]='buenas';st.calls.push({a,t:'buenas'})}
       else return false;
