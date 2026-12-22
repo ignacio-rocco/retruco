@@ -109,13 +109,13 @@ footer{bottom:3.5%}
 .rank{font:19cqw/.85 J;color:#fffbe9;text-shadow:0 .055em var(--dark);-webkit-text-stroke:.045em var(--dark);paint-order:stroke fill}
 .hand .rank{font-size:27cqw}.deck .rank{font-size:13cqw}
 .card.dd .rank{letter-spacing:.05em;scale:.78}
-.card.holo.dd .rank{letter-spacing:.08em}
+.card.holo.dd .rank,.card.mata.dd .rank{letter-spacing:.08em}
 /* centrado óptico: la fuente deja más aire a la derecha de cada dígito y el letter-spacing suma uno al final (medido por número) */
 .card .rank[data-n]{translate:.03em 0}
 .card .rank[data-n="10"]{translate:.042em 0}
 .card .rank[data-n="11"]{translate:.054em 0}
 .card .rank[data-n="12"],.card .rank[data-n="13"]{translate:.057em 0}
-.card .rank[data-n="14"],.card .rank[data-n="15"]{translate:.051em 0}
+.card .rank[data-n="14"],.card .rank[data-n="15"],.card .rank[data-n="16"],.card .rank[data-n="17"],.card .rank[data-n="18"],.card .rank[data-n="19"]{translate:.051em 0}
 .pile .card:not(.won) .rank[data-n],.howto .rank[data-n]{translate:none}
 .pile .rank{font-size:7cqw;justify-self:start;margin-left:9%}
 .pile .won .rank{justify-self:center;margin:0}
@@ -366,7 +366,20 @@ main.athome>:not(.home):not(.fx):not(.dev):not(.toast){visibility:hidden}
 .hand .card.holo.tilt{animation:holoBg 7s linear infinite}
 .tbl>.card.holo{animation:sway var(--sdur) ease-in-out var(--sd) infinite,holoBg 7s linear infinite}
 .tbl>.card.holo.landed{animation:sway var(--sdur) ease-in-out var(--sd) infinite,land .42s cubic-bezier(.2,1.5,.4,1),holoBg 7s linear infinite}
-@media (prefers-reduced-motion:reduce){html:not(.motion) .card.holo,html:not(.motion) .card.holo .rank{animation:none}}
+.card.mata{--dark:#5a2c05;--light:#fff5c2;--base:#e5a928;
+  background:linear-gradient(118deg,#fff6c4cc 0%,#f7be38bb 16%,#b8620acc 32%,#ffe484cc 48%,#c9740ebb 64%,#fff6c4cc 80%,#f7be38bb 100%) 0 0/260% 260%,
+    radial-gradient(120% 90% at 30% 20%,#ffef9f 0%,#d98e16 55%,#8c4906 100%);
+  box-shadow:inset 0 0 0 .65cqw #fff6d9,inset 0 0 0 1.2cqw #5a2c05,0 0 2cqw #ffbe3b99,0 .9cqw #5a2c05,0 1.6cqw #080d29;
+  animation:holoBg 5.5s linear infinite}
+.card.mata .rank{color:#fffbe6;text-shadow:0 .055em #5a2c05;-webkit-text-stroke:.045em #5a2c05;paint-order:stroke fill}
+.card.mata em{color:#fff6d9;background:#4a2204cc}
+.hand .card.mata{animation:sway var(--sdur) ease-in-out var(--sd) infinite,holoBg 5.5s linear infinite}
+.hand .card.mata.selected{animation:sway var(--sdur) ease-in-out var(--sd) infinite,pick .38s cubic-bezier(.2,1.7,.4,1),holoBg 5.5s linear infinite}
+.hand .card.mata.dealt{animation:sway var(--sdur) ease-in-out var(--sd) infinite,flipIn .34s cubic-bezier(.2,1.4,.4,1) var(--dd,0s) backwards,holoBg 5.5s linear infinite}
+.hand .card.mata.tilt{animation:holoBg 5.5s linear infinite}
+.tbl>.card.mata{animation:sway var(--sdur) ease-in-out var(--sd) infinite,holoBg 5.5s linear infinite}
+.tbl>.card.mata.landed{animation:sway var(--sdur) ease-in-out var(--sd) infinite,land .42s cubic-bezier(.2,1.5,.4,1),holoBg 5.5s linear infinite}
+@media (prefers-reduced-motion:reduce){html:not(.motion) .card.holo,html:not(.motion) .card.holo .rank,html:not(.motion) .card.mata{animation:none}}
 .pend{position:absolute;top:calc(2.4% + min(13cqw,7cqh) + 1.6cqw);left:0;right:0;display:flex;justify-content:space-between;padding:0 1.5%;pointer-events:none;z-index:5}
 .pend>span{width:31%;display:flex;justify-content:center;align-items:flex-start;gap:1cqw;flex-wrap:wrap;min-height:1px}
 .chip{display:inline-block;flex:none;width:auto;font-size:3.8cqw;line-height:1.2;padding:.5cqw 1.8cqw .7cqw;border-radius:1.4cqw;background:#2a1f55;color:#fff3d7;box-shadow:0 .6cqw #0a0e2a;border:.4cqw solid #b8a6ff;white-space:nowrap}
@@ -426,10 +439,10 @@ main.hushed .status,main.bannered .status{opacity:0;transition:opacity .2s}
 .howto .hrow{grid-area:1/1;display:flex}
 .howto .hrow.r2{translate:2.4cqw -4.6cqw}.howto .hrow.r1{translate:1.2cqw -2.3cqw}
 .howto .hrow .card{width:10.4cqw;flex:none}.howto .hrow .card+.card{margin-left:-4.4cqw}
-.howto .hholo{display:flex;margin-top:4.5cqw}
-.howto .hholo .card{width:12.4cqw;flex:none}.howto .hholo .card+.card{margin-left:-3.6cqw}
+.howto .hmata,.howto .hholo{display:flex;margin-top:3.5cqw}
+.howto .hmata .card,.howto .hholo .card{width:12.4cqw;flex:none}.howto .hmata .card+.card,.howto .hholo .card+.card{margin-left:-3.6cqw}
 .howto .card .rank{font-size:6cqw;justify-self:start;align-self:start;margin:10% 0 0 10%}
-.howto .hholo .card .rank{font-size:7cqw}
+.howto .hmata .card .rank,.howto .hholo .card .rank{font-size:7cqw}
 .howto .hcap{margin-top:2.4cqw;font:4.2cqw/1 J;color:#aab3e0;letter-spacing:.04em}
 .howto ol{margin:0;padding-left:7cqw;text-align:left;font-size:5.2cqw;line-height:1.2;color:#e9ecff}
 .howto li{margin-bottom:3cqw}.howto li b{color:#ffdb65;font-weight:normal}
@@ -481,9 +494,9 @@ main.hushed .status,main.bannered .status{opacity:0;transition:opacity .2s}
 <div class="fx"></div>
 </main>
 <script src="peerjs.min.js"></script>
-<script src="p2p.js?v=859518"></script>
-<script src="engine.js?v=859518"></script>
-<script src="ui.js?v=859518"></script>
+<script src="p2p.js?v=859519"></script>
+<script src="engine.js?v=859519"></script>
+<script src="ui.js?v=859519"></script>
 </body>
 </html>
 <!-- La fuente Jersey 10 (jersey10.ttf) es de The Soft Type Project Authors, con licencia SIL Open Font License 1.1: ver OFL.txt. -->
