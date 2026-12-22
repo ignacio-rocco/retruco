@@ -347,39 +347,63 @@ main.athome>:not(.home):not(.fx):not(.dev):not(.toast){visibility:hidden}
 .mini .tv{font-size:5cqw;line-height:1;color:#ffdb58;margin-left:.8cqw;text-shadow:0 .5cqw #101328}.mini .tv.bad{color:#ff8984}
 .hand>.mini.showt{position:static;translate:none;margin:auto}
 .mini.showt>*{animation:flipIn .35s cubic-bezier(.2,1.4,.4,1) backwards}.mini.showt>:nth-child(2){animation-delay:.08s}.mini.showt>:nth-child(3){animation-delay:.16s}.mini.showt>:nth-child(4){animation-delay:.24s}
-.card.holo{--dark:#34406e;--light:#f4f7ff;--base:#cfd8e8;
-  background:linear-gradient(118deg,#ffc6e299 0%,#ffe2b099 14%,#c9ffe199 28%,#b6ecff99 42%,#d9c8ff99 56%,#ffc6e299 70%,#ffe2b099 84%,#c9ffe199 100%) 0 0/260% 260%,
-    radial-gradient(120% 90% at 30% 20%,#ffffff 0%,#e3e9f2 55%,#c9d2e2 100%);
-  animation:holoBg 7s linear infinite;text-shadow:none}
+/* Piezas: dorado holográfico (oro radiante + destello arcoíris) */
+.card.holo,.card.holo.pieza{--dark:#5c2e04;--light:#fff7c4;--base:#f2b629;
+  background:linear-gradient(118deg,#fff8c4cc 0%,#ffd24cbb 14%,#ffb8e699 28%,#a8f5d888 42%,#ffe67acc 56%,#f5a623bb 70%,#fff8c4cc 84%,#ffd24cbb 100%) 0 0/260% 260%,
+    radial-gradient(120% 90% at 30% 20%,#fff5a8 0%,#e8a217 55%,#9e5506 100%);
+  box-shadow:inset 0 0 0 .65cqw #fff8d6,inset 0 0 0 1.2cqw #5c2e04,0 0 2.6cqw #ffd24ccc,0 .9cqw #5c2e04,0 1.6cqw #080d29;
+  animation:holoBg 4s linear infinite;text-shadow:none}
 .card.holo.mcolor:before,.card.holo.pieza:before{display:none}
-.card.holo .rank{color:#34406e;-webkit-text-stroke:0;text-shadow:none;filter:drop-shadow(0 .05em 0 #ffffffb3);
-  background:linear-gradient(118deg,#7a3f8f 0%,#a3593a 14%,#2f7a5a 28%,#2c5f99 42%,#5b3fa3 56%,#7a3f8f 70%,#a3593a 84%,#2f7a5a 100%) 0 0/260% 260%;
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:holoBg 7s linear infinite}
-.card.holo em{color:#34406e;background:#ffffffb3}
-.card.holo.pieza{animation-duration:3.6s;box-shadow:inset 0 0 0 .65cqw #fff,inset 0 0 0 1.2cqw #34406e,0 0 2.2cqw #d9c8ffcc,0 .9cqw #34406e}
-.card.holo.pieza .rank{animation-duration:3.6s}
+.card.holo .rank{color:#ffe66d;-webkit-text-fill-color:#ffe66d;background:none;filter:none}
+.card.holo em{color:#fff8dc;background:#4d2403cc}
 @keyframes holoBg{from{background-position:0% 0%}to{background-position:100% 100%}}
-.hand .card.holo{animation:sway var(--sdur) ease-in-out var(--sd) infinite,holoBg 7s linear infinite}
-.hand .card.holo.pieza{animation:sway var(--sdur) ease-in-out var(--sd) infinite,holoBg 3.6s linear infinite}
-.hand .card.holo.selected{animation:sway var(--sdur) ease-in-out var(--sd) infinite,pick .38s cubic-bezier(.2,1.7,.4,1),holoBg 7s linear infinite}
-.hand .card.holo.dealt{animation:sway var(--sdur) ease-in-out var(--sd) infinite,flipIn .34s cubic-bezier(.2,1.4,.4,1) var(--dd,0s) backwards,holoBg 7s linear infinite}
-.hand .card.holo.tilt{animation:holoBg 7s linear infinite}
-.tbl>.card.holo{animation:sway var(--sdur) ease-in-out var(--sd) infinite,holoBg 7s linear infinite}
-.tbl>.card.holo.landed{animation:sway var(--sdur) ease-in-out var(--sd) infinite,land .42s cubic-bezier(.2,1.5,.4,1),holoBg 7s linear infinite}
-.card.mata{--dark:#5a2c05;--light:#fff5c2;--base:#e5a928;
-  background:linear-gradient(118deg,#fff6c4cc 0%,#f7be38bb 16%,#b8620acc 32%,#ffe484cc 48%,#c9740ebb 64%,#fff6c4cc 80%,#f7be38bb 100%) 0 0/260% 260%,
-    radial-gradient(120% 90% at 30% 20%,#ffef9f 0%,#d98e16 55%,#8c4906 100%);
-  box-shadow:inset 0 0 0 .65cqw #fff6d9,inset 0 0 0 1.2cqw #5a2c05,0 0 2cqw #ffbe3b99,0 .9cqw #5a2c05,0 1.6cqw #080d29;
-  animation:holoBg 5.5s linear infinite}
-.card.mata .rank{color:#fffbe6;text-shadow:0 .055em #5a2c05;-webkit-text-stroke:.045em #5a2c05;paint-order:stroke fill}
-.card.mata em{color:#fff6d9;background:#4a2204cc}
-.hand .card.mata{animation:sway var(--sdur) ease-in-out var(--sd) infinite,holoBg 5.5s linear infinite}
-.hand .card.mata.selected{animation:sway var(--sdur) ease-in-out var(--sd) infinite,pick .38s cubic-bezier(.2,1.7,.4,1),holoBg 5.5s linear infinite}
-.hand .card.mata.dealt{animation:sway var(--sdur) ease-in-out var(--sd) infinite,flipIn .34s cubic-bezier(.2,1.4,.4,1) var(--dd,0s) backwards,holoBg 5.5s linear infinite}
-.hand .card.mata.tilt{animation:holoBg 5.5s linear infinite}
-.tbl>.card.mata{animation:sway var(--sdur) ease-in-out var(--sd) infinite,holoBg 5.5s linear infinite}
-.tbl>.card.mata.landed{animation:sway var(--sdur) ease-in-out var(--sd) infinite,land .42s cubic-bezier(.2,1.5,.4,1),holoBg 5.5s linear infinite}
+.hand .card.holo,.hand .card.holo.pieza{animation:sway var(--sdur) ease-in-out var(--sd) infinite,holoBg 4s linear infinite}
+.hand .card.holo.selected{animation:sway var(--sdur) ease-in-out var(--sd) infinite,pick .38s cubic-bezier(.2,1.7,.4,1),holoBg 4s linear infinite}
+.hand .card.holo.dealt{animation:sway var(--sdur) ease-in-out var(--sd) infinite,flipIn .34s cubic-bezier(.2,1.4,.4,1) var(--dd,0s) backwards,holoBg 4s linear infinite}
+.hand .card.holo.tilt{animation:holoBg 4s linear infinite}
+.tbl>.card.holo{animation:sway var(--sdur) ease-in-out var(--sd) infinite,holoBg 4s linear infinite}
+.tbl>.card.holo.landed{animation:sway var(--sdur) ease-in-out var(--sd) infinite,land .42s cubic-bezier(.2,1.5,.4,1),holoBg 4s linear infinite}
+/* Matas: plateado metálico */
+.card.mata{--dark:#2f3a52;--light:#f5f8ff;--base:#b8c4d9;
+  background:linear-gradient(118deg,#ffffffcc 0%,#cdd8ebbb 18%,#8394b2cc 36%,#eef3ffcc 54%,#9aa9c4bb 72%,#ffffffcc 88%,#cdd8ebbb 100%) 0 0/260% 260%,
+    radial-gradient(120% 90% at 30% 20%,#ffffff 0%,#cbd6e8 55%,#8d9db8 100%);
+  box-shadow:inset 0 0 0 .65cqw #fff,inset 0 0 0 1.2cqw #34405c,0 0 1.6cqw #cbd8f099,0 .9cqw #2f3a52,0 1.6cqw #080d29;
+  animation:holoBg 6.5s linear infinite}
+.card.mata .rank{color:#e6eefc}
+.card.mata em{color:#f5f8ff;background:#2f3a52cc}
+.hand .card.mata{animation:sway var(--sdur) ease-in-out var(--sd) infinite,holoBg 6.5s linear infinite}
+.hand .card.mata.selected{animation:sway var(--sdur) ease-in-out var(--sd) infinite,pick .38s cubic-bezier(.2,1.7,.4,1),holoBg 6.5s linear infinite}
+.hand .card.mata.dealt{animation:sway var(--sdur) ease-in-out var(--sd) infinite,flipIn .34s cubic-bezier(.2,1.4,.4,1) var(--dd,0s) backwards,holoBg 6.5s linear infinite}
+.hand .card.mata.tilt{animation:holoBg 6.5s linear infinite}
+.tbl>.card.mata{animation:sway var(--sdur) ease-in-out var(--sd) infinite,holoBg 6.5s linear infinite}
+.tbl>.card.mata.landed{animation:sway var(--sdur) ease-in-out var(--sd) infinite,land .42s cubic-bezier(.2,1.5,.4,1),holoBg 6.5s linear infinite}
 @media (prefers-reduced-motion:reduce){html:not(.motion) .card.holo,html:not(.motion) .card.holo .rank,html:not(.motion) .card.mata{animation:none}}
+/* cartas comunes estilo baraja española + layout unificado de número arriba-izq e ícono central para todo el mazo */
+.card.suit{background:radial-gradient(125% 95% at 30% 15%,#fffdf5 0%,#fff4d6 68%,#f0dfb8 100%);border:1.4cqw solid var(--base);box-shadow:inset 0 0 0 .45cqw var(--dark),0 .9cqw var(--dark),0 1.6cqw #080d29;color:var(--dark);text-shadow:none}
+.hand .card.suit:first-child{box-shadow:inset 0 0 0 .45cqw var(--dark),0 .9cqw var(--dark),0 1.6cqw #080d29}
+.hand .card.suit.playable{box-shadow:inset 0 0 0 .45cqw var(--dark),0 0 0 .85cqw #42ffff,0 0 6cqw #15deff,0 2cqw #060a34}
+.hand .card.suit.selected{box-shadow:inset 0 0 0 .45cqw var(--dark),0 0 0 1cqw #ffd84a,0 0 9cqw #ffcc47,0 3cqw #060a34}
+.card.suit .rank,.card.mata .rank,.card.holo .rank{position:absolute;top:3%;left:7.5%;font:11.5cqw/.82 J;-webkit-text-stroke:.045em var(--dark);paint-order:stroke fill;text-shadow:0 .06em var(--dark);translate:none;scale:1;letter-spacing:0}
+.card.suit .rank{color:var(--base)}
+.card.suit.dd .rank,.card.mata.dd .rank,.card.holo.dd .rank{letter-spacing:.02em;scale:.9;transform-origin:left top}
+.card.suit .slogo,.card.mata .slogo,.card.holo .slogo{width:66%;margin-top:8%;display:block;filter:drop-shadow(0 .45cqw rgba(9,13,41,.26))}
+.card.suit em{background:var(--dark);color:#fff8e6;bottom:5.5%;left:7%}
+.tbl>.card.suit{border-width:1.15cqw}
+.tbl>.card.suit .rank,.tbl>.card.mata .rank,.tbl>.card.holo .rank{font-size:8cqw}
+.n6 .tbl>.card.suit .rank,.n6 .tbl>.card.mata .rank,.n6 .tbl>.card.holo .rank{font-size:6.4cqw}
+.tbl>.card.suit .slogo,.tbl>.card.mata .slogo,.tbl>.card.holo .slogo{width:64%;margin-top:12%}
+.tbl .card.suit[aria-label^="10 "] .rank,.tbl>.card.mata .rank,.tbl>.card.holo .rank{font-size:7.4cqw}
+.pile .card.suit,.tpile .card.suit{border-width:.75cqw}
+.pile .card.suit .rank,.tpile .card.suit .rank,.pile .card.mata .rank,.tpile .card.mata .rank,.pile .card.holo .rank,.tpile .card.holo .rank{font-size:5.4cqw;top:4%;left:8%;margin:0}
+.n6 .tpile .card.suit .rank,.n6 .tpile .card.mata .rank,.n6 .tpile .card.holo .rank{font-size:4.6cqw}
+.pile .card.suit .slogo,.tpile .card.suit .slogo,.pile .card.mata .slogo,.tpile .card.mata .slogo,.pile .card.holo .slogo,.tpile .card.holo .slogo{width:56%;margin-top:32%}
+.mini .card.suit{border-width:.6cqw;box-shadow:inset 0 0 0 .25cqw var(--dark),0 .45cqw #080d29}
+.mini .card.suit .rank,.mini .card.mata .rank,.mini .card.holo .rank{font-size:4.6cqw;top:3%;left:7%}
+.n6 .mini .card.suit .rank,.n6 .mini .card.mata .rank,.n6 .mini .card.holo .rank{font-size:3.8cqw}
+.mini .card.suit .slogo,.mini .card.mata .slogo,.mini .card.holo .slogo{width:50%;margin:38% 0 0 14%}
+.howto .hrow .card.suit{border-width:.85cqw}
+.howto .hrow .card.suit .rank,.howto .hmata .card .rank,.howto .hholo .card .rank{font-size:5.8cqw;top:4%;left:7%;margin:0}
+.howto .hrow .card.suit .slogo,.howto .hmata .card .slogo,.howto .hholo .card .slogo{width:58%;margin-top:28%}
 .pend{position:absolute;top:calc(2.4% + min(13cqw,7cqh) + 1.6cqw);left:0;right:0;display:flex;justify-content:space-between;padding:0 1.5%;pointer-events:none;z-index:5}
 .pend>span{width:31%;display:flex;justify-content:center;align-items:flex-start;gap:1cqw;flex-wrap:wrap;min-height:1px}
 .chip{display:inline-block;flex:none;width:auto;font-size:3.8cqw;line-height:1.2;padding:.5cqw 1.8cqw .7cqw;border-radius:1.4cqw;background:#2a1f55;color:#fff3d7;box-shadow:0 .6cqw #0a0e2a;border:.4cqw solid #b8a6ff;white-space:nowrap}
@@ -494,9 +518,9 @@ main.hushed .status,main.bannered .status{opacity:0;transition:opacity .2s}
 <div class="fx"></div>
 </main>
 <script src="peerjs.min.js"></script>
-<script src="p2p.js?v=859519"></script>
-<script src="engine.js?v=859519"></script>
-<script src="ui.js?v=859519"></script>
+<script src="p2p.js?v=859521"></script>
+<script src="engine.js?v=859521"></script>
+<script src="ui.js?v=859521"></script>
 </body>
 </html>
 <!-- La fuente Jersey 10 (jersey10.ttf) es de The Soft Type Project Authors, con licencia SIL Open Font License 1.1: ver OFL.txt. -->

@@ -8,12 +8,32 @@ const still=matchMedia('(prefers-reduced-motion: reduce)');
 const calm=()=>still.matches&&!document.documentElement.classList.contains('motion');
 const up=t=>String(t).toLocaleUpperCase('es');
 
-/* ---- colores por palo (rojo, azul, verde, dorado [matas], holográfico [piezas]) ---- */
-const COL=[['rojo','#ff8462','#e93135','#981739'],['azul','#39dfff','#1678ee','#133aab'],['verde','#76ec78','#12ae63','#006248'],['dorado','#fff0a6','#e5a928','#7c4908'],['holográfico','#e7c8ff','#a77bff','#5b34b8']];
+/* ---- colores por palo (rojo [alfajor], azul [sol], verde [mate], plateado [matas · tero], dorado [piezas · carpincho]) ---- */
+const COL=[['rojo','#ff8462','#e93135','#981739'],['azul','#39dfff','#1678ee','#133aab'],['verde','#76ec78','#12ae63','#006248'],['plateado','#f5f8ff','#b8c4d9','#2f3a52'],['dorado','#fff7c4','#f2b629','#5c2e04']];
+const SUIT_LABEL=['alfajor','sol uruguayo','mate','tero','carpincho'];
+const SUIT_SVG=(()=>{
+  const mk=(g,p)=>{const h=g.length,w=g[0].length;let r="";
+    for(let y=0;y<h;y++){const row=g[y];for(let x=0;x<w;){const c=row[x];if(c==="."){x++;continue}
+      let e=x+1;while(e<w&&row[e]===c)e++;r+="<rect x="+x+" y="+y+" width="+(e-x)+" height=1 fill=\""+p[c]+"\"/>";x=e}}
+    return "<svg viewBox=\"0 0 "+w+" "+h+"\" shape-rendering=\"crispEdges\" aria-hidden=\"true\">"+r+"</svg>"};
+  return [
+    /* Alfajor: chocolate oscuro, galleta dorada y dulce de leche */
+    mk(["................................","................................","................................","................................","................................","................................","..........ddddddddddd...........",".......dddbbbbbbbbbbbddd........",".....ddbblllllllllbbbbbbdd......","....dbllwwwwwwlllllllbbbbbd.....","...dbllwwwwwwwwlllllllbbdd......","..dbbllwwwwwwwwllllbbbbd........","..dbblllllllllllllkkmkkd........","..dbbbllllllllllllkmkkd.........","..dlbbbbblllllllllmkkkd.........","..dllbbbbbbbbbbbbbccccd.........","..dlllllbbbbbbbbbbgggggd........","..dsssssssssbbbbbbbccccd........","..dlllllllbbbbbbbbbccccd........","..dlllllllbbbbbbbbbccccd........","..dlllllllbbbbbbbbbkmkkkd.......","..dlllllllbbbbbbbbbbkkkmdd......","..dlllllllbbbbbbbbbbkkmkkkdd....","..dlllllllbbbbbbbbbbssssssssd...","...dllllllbbbbbbbbbbsssssssd....","....dlllllbbbbbbbbbbssssssd.....",".....dddllbbbbbbbbbbsssddd......","........ddddbbbbbbbdddd.........","............ddddddd.............","................................","................................","................................"],{"d":"#261006","s":"#4a210f","b":"#6e3418","l":"#994d26","w":"#d99a6c","k":"#f2d291","m":"#d4a759","c":"#bf6417","g":"#eb9834"}),
+    /* Sol Uruguayo (Sol de Mayo): 16 rayos alternados y rostro dorado */
+    mk(["................................","................................","...............dd...............","..........d...dlbd..............",".....d...dld..dlbd.d......d.....","....dld..dlbd.dlbddld....dld....",".....dldd.dlbddlbddld..ddld.....","......dlbd.dlbdlbddlbddlld......","......dllbddllblbddlbdllbd......",".......dllbbllddddlblllbd.dd....",".......ddllbddllllddllbd.dlld...",".....ddbblldlllwwllldbbddlbd....","....dllllbdldddwwdddbdlllbd.....",".....ddddldlwwwwwlllbdllbd......","...dddddddllwddwlddlbbdbddddd...","..dbbbbbbdlwwwwalllllbdlllllld..","..dlllllldlwbwlddllblbdbbbbbbd..","...dddddbdllwlllllllbbddddddd...","......dblldlllddddllbdldddd.....",".....dbllldllllaallbbdblllld....","....dblddbbdbbbllbbbdllbbdd.....","...dlld.dbllddbbbbddblldd.......","....dd.dblllblddddllbblld.......","......dblldblddblbllddblld......","......dllddblddbldbld.dbld......",".....dldd..dlddblddbld.ddld.....","....dld....dlddbld.dbld..dld....",".....d......d.dbld..dld...d.....","..............dbld...d..........","...............dd...............","................................","................................"],{"d":"#783800","a":"#c46800","b":"#f0980a","l":"#ffd726","w":"#fff6a6"}),
+    /* Mate con bombilla: calabaza marrón, yerba verde, virola y bombilla plateadas */
+    mk(["................................","...........................kk...","..........................kwwk..","........................kkwsssk.",".......................kwwsskk..","......................kksssk....",".....................kwwssk.....","...................kkwsssk......","............ddddddkwwsskk.......","..........ddgzygyzdsssk.........",".........dgyygzygwwssk..........","........kswwwsssssaaak..........",".......ksswwwsssssaaaak.........",".......ksswwwsssssaaaak.........",".......dkkkkkkkkkkkkkkd.........",".......dbbbbbbbbbmmmmmd.........","......dbbblllbbbbmmmmmmd........",".....dbbbllhhbbbbmmmmmmmd.......",".....dbbblhhhbbbbmmmmmmmd.......",".....dbbblhhhbbbbmmmmmmmd.......","....dbbbbllllbbbbmmmmmmmmd......","....dbbblllllbbbbmmmmmmmmd......",".....dbbbbbbbbbbbmmmmmmmd.......",".....dbbbbbbbbbbbmmmmmmmd.......","......dbbbbbbbbbbmmmmmmd........",".......ddbbbbbbbbmmmmdd.........",".........dbbbbbbmmmmd...........","..........kswwsssaak............",".........ksswwsssaaak...........",".........ksswwsssaaak...........","..........kkkkkkkkkk............","................................"],{"d":"#3d1b07","m":"#753a14","b":"#a35724","l":"#cc7b3d","h":"#f0b175","y":"#2e8a3c","g":"#68d65e","z":"#1c5c27","w":"#ffffff","s":"#cbd8e6","a":"#8ea0b5","k":"#2f3d4d"}),
+    /* Tero (matas plateadas): copete negro, pechera negra, pico y patas rojas */
+    mk(["................................","................................","................................","......kkkk......................",".........kkkk..kkkkk............","............kkkgggggk...........","...........kkggwwwgggk..........","..........kkwwwwwkkrggk.........","..........kwwwwwkrrwggkk........","..........kwwwwwwkwwgggrrrkk....","...........kwwwwwwkkwgrrrrk.....","...........kkwwwwkkwwkrrrrk.....","............kwwwwkkkwwkkkk......","............kwwwwkkkkk..........","...........kwwwwkkkkkk..........","..........kkwwwwkkkkkk..........","........kkbbgwwkkkkkkk..........",".......kbbggbggkkkkkkkk.........","......kbbbgggbbgkkkkkkk.........",".....kbbbbggggbbgkkkkk..........","....kdbbbbgggggbbgkkkk..........","...kddbbbbggggggbbgkk...........","..kkddbbbbbbbggggbggk...........","..kkkkkddbbbbbbggwwgk...........",".....kkkkkddbbbwwwwk............","........kkkkkwwwwwk.............","............kkrkkkrk............","............krk..krk............","............krk..krk............","...........krrk..krrk...........","..........krrkk..krrkk..........","................................"],{"k":"#181c24","w":"#ffffff","g":"#9ea7b4","b":"#7d6c5d","d":"#4f453e","r":"#e62e3d"}),
+    /* Carpincho con corona (piezas doradas holográficas) */
+    mk(["................................",".............d..d...............",".........d..dyyyd..d............","........dyd.dywwd.dyd...........","........dyydyyggdyyyd...........","........dyggrgggguggd...........","........dyggggggggggd...........","........doooooooooood...........",".......ddddddddddddddd..........",".....ddkkbllllllllbbbdd.........","....dkkkdblllllllllbbbbd........","....dkkdblllllllllllbbbbdd......",".....ddbbllllllllllllbbbbbd.....",".....dbbllllllllllllllbbbbbd....",".....dbbllllllldddlllllbbbbbd...",".....dbblllllldllldllllbbbbbd...",".....dbbbllllllbbbllllllsssssd..",".....dbbbllllllllllllllssssssd..",".....dbbbblllllllllllllssssddd..",".....dbbbblllllllllllllsssdddd..",".....dbbbbbllllllllllllssssddd..",".....dbbbbblllllllllllllsssssd..","......dbbbbbllllllllllssssssd...","......dbbbbblllllllllddssssd....","......dbbbbbbllllllbbdddddd.....",".....ddbbbbbbbbbbbbbbdd.........","....dbbbbbbbllllbbbbbbbd........","...dbbbbbbbbllllbbbbbbbbd.......","...dbbbbbbbbllllbbbbbbbbd.......","...dbbbbbbbbllllbbbbbbbbd.......","...dddddddddddddddddddddd.......","................................"],{"d":"#2e1507","k":"#4d2610","b":"#8f4e22","l":"#be773d","s":"#6e3816","y":"#fff066","w":"#ffffff","g":"#f5b800","o":"#b86900","r":"#e62e3d","u":"#2584f0"})
+  ];
+})();
 function card(k,mu,cls,noPts){
   const s=C.suit(k),n=C.num(k),[name,l,c,d]=COL[s],hasMu=C.okCard(mu);
-  const mc=hasMu&&s===C.suit(mu),pz=hasMu&&C.isP(k,mu),mt=s===3,pts=hasMu?C.ev(k,mu):null;
-  return '<div class="card'+(s===4?' holo':mt?' mata':'')+(n>=10?' dd':'')+(mc?' mcolor':'')+(pz?' pieza':'')+(cls?' '+cls:'')+'" aria-label="'+n+' '+name+(pz?', pieza':mt?', mata':'')+(pts!==null?', '+pts+' de envido':'')+'" style="--light:'+l+';--base:'+c+';--dark:'+d+'"><span class="rank" data-n="'+n+'">'+n+'</span>'+(pts!==null&&!noPts?'<em>'+pts+' pts</em>':'')+'</div>';
+  const mc=hasMu&&s===C.suit(mu),pz=hasMu&&C.isP(k,mu),mt=s===3,su=s<3,pts=hasMu?C.ev(k,mu):null;
+  const inner='<span class="rank" data-n="'+n+'">'+n+'</span><span class="slogo" aria-hidden="true">'+SUIT_SVG[s]+'</span>';
+  return '<div class="card'+(s===4?' holo':mt?' mata':' suit')+(n>=10?' dd':'')+(mc?' mcolor':'')+(pz?' pieza':'')+(cls?' '+cls:'')+'" aria-label="'+n+' '+name+' ('+SUIT_LABEL[s]+')'+(pz?', pieza':mt?', mata':'')+(pts!==null?', '+pts+' de envido':'')+'" style="--light:'+l+';--base:'+c+';--dark:'+d+'">'+inner+(pts!==null&&!noPts?'<em>'+pts+' pts</em>':'')+'</div>';
 }
 const backCard=cls=>'<div class="card back'+(cls?' '+cls:'')+'" aria-label="Mazo"><span class="rank"></span></div>';
 
@@ -293,17 +313,17 @@ $('.home').addEventListener('click',e=>{
 });
 
 /* ---- pantalla de reglas al empezar ---- */
-const HOWTO=[['Mazo','las cartas de color van del 1 al 10, hay 4 matas doradas del 11 al 14 y 5 piezas holográficas del 15 al 19.'],
+const HOWTO=[['Mazo','las cartas de color van del 1 al 10, hay 4 matas plateadas (tero) del 11 al 14 y 5 piezas doradas (carpincho) del 15 al 19.'],
  ['Rondas','manos de 3 cartas. En cada ronda gana la carta más alta, y ganás la mano con 2 de 3.'],
  ['Truco','subí lo que vale la mano a 2, 3 o 4 puntos.'],
- ['Envido','cuentan tus 2 mejores cartas. Dos del mismo color (o dos matas) suman 20 más sus puntos: por ejemplo, el 4 (7) y el 3 (6) rojos son 33.'],
- ['Flor','tres del mismo color (o tres matas), una pieza y dos del mismo color, o dos piezas y cualquier otra carta.']];
+ ['Envido','cuentan tus 2 mejores cartas. Dos del mismo color (o dos teros) suman 20 más sus puntos: por ejemplo, el 4 (7) y el 3 (6) rojos son 33.'],
+ ['Flor','tres del mismo color (o tres teros), una pieza y dos del mismo color, o dos piezas y cualquier otra carta.']];
 let dealWait={k:'',t:0},howSeen=new Set(),howForced=false,howShowKey=null;
 const hkOf=g=>'rt_howto_'+g.ctx.key;
 function howDone(g){if(howSeen.has(g.ctx.key))return true;try{return localStorage.getItem(hkOf(g))==='1'}catch(e){return false}}
 const howEl=(()=>{const d=document.createElement('div');d.className='howto';d.hidden=true;
   const MU=34,cd=k=>card(k,MU,'',true),row=s=>'<div class="hrow r'+s+'">'+Array.from({length:10},(_,n)=>cd(s*10+n)).join('')+'</div>';
-  d.innerHTML='<div class=hscroll><h2>CÓMO SE JUEGA</h2><div class=hdeck><div class=hcols>'+row(2)+row(1)+row(0)+'</div><div class=hcap>1 AL 10 · ROJO, AZUL Y VERDE</div><div class=hmata>'+[30,31,32,33].map(cd).join('')+'</div><div class=hcap>MATAS · 11 AL 14</div><div class=hholo>'+[34,35,36,37,38].map(cd).join('')+'</div><div class=hcap>PIEZAS · 15 AL 19</div></div>'
+  d.innerHTML='<div class=hscroll><h2>CÓMO SE JUEGA</h2><div class=hdeck><div class=hcols>'+row(2)+row(1)+row(0)+'</div><div class=hcap>1 AL 10 · ALFAJOR, SOL Y MATE</div><div class=hmata>'+[30,31,32,33].map(cd).join('')+'</div><div class=hcap>MATAS · TERO (11 AL 14)</div><div class=hholo>'+[34,35,36,37,38].map(cd).join('')+'</div><div class=hcap>PIEZAS · CARPINCHO (15 AL 19)</div></div>'
    +'<ol>'+HOWTO.map(([b,t])=>'<li><b>'+esc(b)+':</b> '+esc(t)+'</li>').join('')+'</ol></div>'
    +'<div class=hfoot><span>PRIMERO A '+K0.GOAL+'</span><button type=button>JUGAR</button></div>';
   d.querySelector('.hfoot button').onclick=()=>{d.hidden=true;howForced=false;const v=prevV;if(v&&!v.home){howSeen.add(v.g.ctx.key);try{localStorage.setItem(hkOf(v.g),'1')}catch(e){}}draw();R.setHold(HOLD,true)};
@@ -344,14 +364,14 @@ dev.addEventListener('click',e=>{
   else if(d.a==='leave')arm(()=>leaveArm,x=>leaveArm=x,()=>A.leave());
 });
 dev.addEventListener('change',e=>{document.documentElement.classList.toggle('motion',e.target.checked)});
-const RULES=['Mazo de 39: rojo, azul y verde del 1 al 10, cuatro matas doradas del 11 al 14, y cinco piezas holográficas del 15 al 19. Se reparten 3 cartas a cada uno.',
+const RULES=['Mazo de 39: rojo (alfajor), azul (sol) y verde (mate) del 1 al 10, cuatro matas plateadas (tero) del 11 al 14, y cinco piezas doradas holográficas (carpincho) del 15 al 19. Se reparten 3 cartas a cada uno.',
  'En cada ronda gana el número más alto, sin importar el color; el 1 es la más floja. Si las más altas son iguales y de equipos distintos es parda.',
  'Gana la mano el equipo que gana dos rondas. Arranca valiendo 1. La partida es a 20.',
  'Truco vale 2, retruco 3 y vale cuatro 4. Solo puede subir el equipo que aceptó. Si no quieren, el que cantó se lleva lo que valía.',
  'Al mazo: tu equipo deja la mano y tus cartas no se muestran.',
- 'Envido de cada carta (el número chico): del 1 al 4 valen 4 a 7, del 5 al 7 valen 0, del 8 al 10 valen 1 a 3; las matas 11 y 12 valen 7, y 13 y 14 valen 1; las piezas holográficas (15 a 19) valen 27, 27, 28, 29 y 30.',
- 'Envido: dos del mismo color (o dos matas doradas) suman 20 más sus valores. Con una pieza holográfica, su valor más tu mejor otra carta. Si no, tu mejor carta sola. Se canta en la primera ronda, antes de jugar tu carta: envido 2, real envido 3, falta envido lo que le falta al que va ganando.',
- 'Flor: tres del mismo color (o tres matas doradas, 20 más sus valores), una pieza con dos del mismo color, o dos piezas con cualquier otra (una 2ª o 3ª pieza suma su valor menos 20: 7 a 9). Es obligatoria: si la tenés, la cantás antes de tirar tu primera carta. Cada flor vale 3, y en mesas de 4 y 6 suman todas las flores del equipo. Si el otro equipo se achica, se lleva 1 más. Con contraflor, la mejor flor se lleva 3 por cada flor de la mesa. La flor anula el envido, aunque ya se haya cantado, si el que la tiene todavía no tiró su primera carta.',
+ 'Envido de cada carta (el número chico): del 1 al 4 valen 4 a 7, del 5 al 7 valen 0, del 8 al 10 valen 1 a 3; las matas 11 y 12 valen 7, y 13 y 14 valen 1; las piezas doradas (15 a 19) valen 27, 27, 28, 29 y 30.',
+ 'Envido: dos del mismo color (o dos matas plateadas) suman 20 más sus valores. Con una pieza dorada, su valor más tu mejor otra carta. Si no, tu mejor carta sola. Se canta en la primera ronda, antes de jugar tu carta: envido 2, real envido 3, falta envido lo que le falta al que va ganando.',
+ 'Flor: tres del mismo color (o tres matas plateadas, 20 más sus valores), una pieza con dos del mismo color, o dos piezas con cualquier otra (una 2ª o 3ª pieza suma su valor menos 20: 7 a 9). Es obligatoria: si la tenés, la cantás antes de tirar tu primera carta. Cada flor vale 3, y en mesas de 4 y 6 suman todas las flores del equipo. Si el otro equipo se achica, se lleva 1 más. Con contraflor, la mejor flor se lleva 3 por cada flor de la mesa. La flor anula el envido, aunque ya se haya cantado, si el que la tiene todavía no tiró su primera carta.',
  'En equipos ves las cartas de tus compañeros. Cualquiera canta en su turno y contesta el pie del otro equipo.'];
 
 /* ---- tu mano: tocar para elegir, tocar de nuevo para jugar ---- */
@@ -602,7 +622,7 @@ R.on('change',draw);
 tint(4);
 document.addEventListener('visibilitychange',draw);
 // versión: si la página quedó abierta con archivos viejos, avisa para recargar
-const BUILD='859519';let verShown=false,verAt=0;
+const BUILD='859521';let verShown=false,verAt=0;
 function checkVer(){if(typeof fetch!=='function'||verShown||Date.now()-verAt<20000)return;verAt=Date.now();
   fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/ui\.js\?v=(\w+)/);
     if(m&&m[1]!==BUILD&&!verShown){verShown=true;const d=document.createElement('div');d.className='newver';d.innerHTML='<span>HAY UNA VERSIÓN NUEVA</span><button>RECARGAR</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}}).catch(()=>{})}

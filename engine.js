@@ -28,15 +28,15 @@ async function keyFor(label){
 }
 
 /* ---------- Cards ---------- */
-const SUITS=[{n:'rojo',c:'#d33a2c',i:'#fff'},{n:'azul',c:'#2b62c8',i:'#fff'},{n:'verde',c:'#1d8a4a',i:'#fff'},{n:'dorado',c:'#e5a928',i:'#fff'},{n:'holográfico',c:'#b48cff',i:'#fff'}];
-/* Mazo de 39: rojo, azul y verde del 1 al 10 (ids 0 a 29), 4 matas doradas del 11 al 14 (ids 30 a 33) y 5 piezas holográficas del 15 al 19 (ids 34 a 38).
+const SUITS=[{n:'rojo',c:'#d33a2c',i:'#fff'},{n:'azul',c:'#2b62c8',i:'#fff'},{n:'verde',c:'#1d8a4a',i:'#fff'},{n:'plateado',c:'#b8c4d9',i:'#fff'},{n:'dorado',c:'#f2b629',i:'#fff'}];
+/* Mazo de 39: rojo, azul y verde del 1 al 10 (ids 0 a 29), 4 matas plateadas del 11 al 14 (ids 30 a 33) y 5 piezas doradas holográficas del 15 al 19 (ids 34 a 38).
    En las rondas gana el número más alto (el 1 es la más floja); dos cartas con el mismo número empatan (parda). */
 const DECK=39,MATA=3,HOLO=4,HOLO_MU=34;
 const suit=k=>k>=34?HOLO:k>=30?MATA:Math.floor(k/10),num=k=>k>=30?k-19:(k%10)+1;
 const okCard=k=>Number.isInteger(k)&&k>=0&&k<DECK;
 const power=(k,mu)=>num(k);
 const cname=k=>num(k)+' '+SUITS[suit(k)].n;
-/* Envido de cada carta: del 1 al 4 valen 4 a 7, del 5 al 7 valen 0, del 8 al 10 valen 1 a 3; matas 11 y 12 valen 7, 13 y 14 valen 1; piezas holográficas (15 a 19) valen 27, 27, 28, 29 y 30 (la 2ª o 3ª suma su valor menos 20). */
+/* Envido de cada carta: del 1 al 4 valen 4 a 7, del 5 al 7 valen 0, del 8 al 10 valen 1 a 3; matas 11 y 12 valen 7, 13 y 14 valen 1; piezas doradas (15 a 19) valen 27, 27, 28, 29 y 30 (la 2ª o 3ª suma su valor menos 20). */
 const isP=(k,mu)=>suit(k)===HOLO,isM=(k,mu)=>suit(k)===MATA;
 const ev=(k,mu)=>isP(k)?Math.max(27,num(k)+11):isM(k)?(num(k)<=12?7:1):num(k)<=4?num(k)+3:num(k)<=7?0:num(k)-7;
 const unit=(k,mu)=>isP(k)?ev(k)-20:ev(k);
